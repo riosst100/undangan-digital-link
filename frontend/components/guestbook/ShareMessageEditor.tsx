@@ -18,7 +18,7 @@ export function ShareMessageEditor({ shareTemplate, shareMessage, onChange, onBl
   }
 
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm">
+    <section className="rounded-2xl bg-white p-4 sm:p-6 shadow-sm">
       <label htmlFor="share-template" className="text-sm font-medium text-[#302C27]">
         2. Pilih ucapan
       </label>

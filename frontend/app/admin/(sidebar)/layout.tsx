@@ -6,16 +6,23 @@ export default async function AdminSidebarLayout({ children }: { children: React
   const user = await getServerUser();
 
   return (
-    <div className="flex min-h-dvh bg-zinc-50">
-      <AdminSidebar />
+    <div className="flex min-h-dvh flex-col bg-zinc-50 lg:flex-row">
+      <AdminSidebar
+        account={
+          <>
+            {user ? <p className="min-w-0 truncate text-sm text-zinc-600">{user.name}</p> : <span />}
+            <LogoutButton redirectTo="/admin/login" />
+          </>
+        }
+      />
 
-      <div className="flex-1">
-        <header className="flex items-center justify-between border-b border-zinc-200 bg-white px-8 py-4">
+      <div className="min-w-0 flex-1">
+        <header className="hidden items-center justify-between border-b border-zinc-200 bg-white px-8 py-4 lg:flex">
           {user ? <p className="text-sm text-zinc-600">Masuk sebagai {user.name}</p> : <span />}
           <LogoutButton redirectTo="/admin/login" />
         </header>
 
-        <main className="p-8">{children}</main>
+        <main className="px-4 py-6 sm:p-8">{children}</main>
       </div>
     </div>
   );

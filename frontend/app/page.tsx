@@ -2,6 +2,13 @@ import { getTemplateCatalog } from "@/lib/api/catalog";
 import { CatalogSection } from "@/components/catalog/CatalogSection";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { Hero } from "@/components/marketing/Hero";
+import {
+  AboutSection,
+  HowToOrderSection,
+  PricingSection,
+  ProductSection,
+  ResellerSection,
+} from "@/components/marketing/InfoSections";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import type { TemplateCatalog } from "@/types/catalog";
 
@@ -25,9 +32,10 @@ export default async function Home() {
 
       <main className="flex-1">
         <Hero />
+        <ProductSection hasCatalog={hasCatalog} />
 
         {hasCatalog ? (
-          <div id="katalog" className="scroll-mt-20 pb-16 pt-4">
+          <div id="katalog" className="scroll-mt-14 py-4">
             <CatalogSection
               title="Pilihan Desain"
               subtitle="Semua desain undangan yang tersedia untuk Anda"
@@ -41,6 +49,11 @@ export default async function Home() {
             />
           </div>
         ) : null}
+
+        <PricingSection templates={catalog ? [...catalog.all, ...catalog.exclusive] : []} />
+        <HowToOrderSection />
+        <ResellerSection />
+        <AboutSection />
       </main>
 
       <SiteFooter />

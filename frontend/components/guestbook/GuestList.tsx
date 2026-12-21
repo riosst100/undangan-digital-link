@@ -60,7 +60,7 @@ export function GuestList({ invitation, coupleNames, tracker }: Props) {
   const guestCount = rows?.filter((row) => row.guest).length ?? 0;
 
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm">
+    <section className="rounded-2xl bg-white p-4 sm:p-6 shadow-sm">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="text-sm font-medium text-[#302C27]">3. Daftar tamu</h2>
         {rows ? <span className="text-xs text-[#81786E]">{guestCount} tamu</span> : null}
@@ -176,7 +176,7 @@ function GuestRow({ index, row, invitation, coupleNames, tracker, inputRef, onCr
             onEnter(row.key);
           }
         }}
-        className="min-w-0 flex-1 rounded-lg border border-[#E8DCC8] px-3 py-2 text-sm disabled:opacity-50"
+        className="min-h-11 min-w-0 flex-1 rounded-lg border border-[#E8DCC8] px-3 py-2 text-sm disabled:opacity-50"
       />
       {row.guest?.opened_at ? (
         <span title="Tamu sudah membuka undangan" className="hidden text-xs text-emerald-700 sm:inline">
@@ -189,19 +189,19 @@ function GuestRow({ index, row, invitation, coupleNames, tracker, inputRef, onCr
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Kirim undangan ke ${displayName} lewat WhatsApp`}
-          className="shrink-0 rounded-full bg-[#25D366] px-3 py-2 text-xs font-medium text-white hover:bg-[#1ebe5b]"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#25D366] px-3 text-xs font-medium text-white hover:bg-[#1ebe5b]"
         >
           WA
         </a>
       ) : (
-        <span className="shrink-0 rounded-full bg-black/5 px-3 py-2 text-xs font-medium text-black/30">WA</span>
+        <span className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-black/5 px-3 text-xs font-medium text-black/30">WA</span>
       )}
       <button
         type="button"
         onClick={handleDelete}
         disabled={!row.guest || deleting}
         aria-label="Hapus tamu"
-        className="shrink-0 rounded-full px-2 py-2 text-sm text-[#81786E] hover:bg-black/5 hover:text-red-600 disabled:invisible"
+        className="size-11 shrink-0 rounded-full text-sm text-[#81786E] hover:bg-black/5 hover:text-red-600 disabled:invisible"
       >
         ✕
       </button>

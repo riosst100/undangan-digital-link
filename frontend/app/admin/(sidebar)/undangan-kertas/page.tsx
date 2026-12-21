@@ -44,7 +44,7 @@ export default async function AdminTahlilSubmissionsPage({ searchParams }: PageP
             <Link
               key={value ?? "semua"}
               href={value ? `/admin/undangan-kertas?status=${value}` : "/admin/undangan-kertas"}
-              className={`rounded-full px-3 py-1.5 text-sm ${
+              className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm md:min-h-8 md:px-3 ${
                 active ? "bg-zinc-900 text-white" : "border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100"
               }`}
             >
@@ -60,7 +60,7 @@ export default async function AdminTahlilSubmissionsPage({ searchParams }: PageP
         </p>
       ) : (
         <div className="mt-4 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-          <table className="w-full text-left text-sm">
+          <table className="table-cards w-full text-left text-sm">
             <thead className="border-b border-zinc-200 text-xs uppercase tracking-wide text-zinc-500">
               <tr>
                 <th className="px-4 py-3">Masuk</th>
@@ -75,16 +75,16 @@ export default async function AdminTahlilSubmissionsPage({ searchParams }: PageP
             <tbody>
               {submissions.map((submission) => (
                 <tr key={submission.id} className="border-b border-zinc-100 last:border-0">
-                  <td className="whitespace-nowrap px-4 py-3 text-zinc-600">{receivedAt.format(new Date(submission.created_at))}</td>
-                  <td className="px-4 py-3 font-medium text-zinc-900">
+                  <td data-label="Masuk" className="whitespace-nowrap px-4 py-3 text-zinc-600">{receivedAt.format(new Date(submission.created_at))}</td>
+                  <td data-label="Nama" className="px-4 py-3 font-medium text-zinc-900">
                     {subjectLabel(submission)}
                   </td>
-                  <td className="px-4 py-3 text-zinc-700">
+                  <td data-label="Acara" className="px-4 py-3 text-zinc-700">
                     {submission.event_name}
                     <span className="block text-xs text-zinc-500">{eventDate.format(new Date(submission.date))}</span>
                   </td>
-                  <td className="px-4 py-3 text-zinc-700">{submission.host}</td>
-                  <td className="whitespace-nowrap px-4 py-3">
+                  <td data-label="Pengundang" className="px-4 py-3 text-zinc-700">{submission.host}</td>
+                  <td data-label="WhatsApp" className="whitespace-nowrap px-4 py-3">
                     {submission.contact_phone ? (
                     <a
                       href={`https://wa.me/${waNumber(submission.contact_phone)}`}
@@ -98,13 +98,13 @@ export default async function AdminTahlilSubmissionsPage({ searchParams }: PageP
                       <span className="text-zinc-400">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Status" className="px-4 py-3">
                     <StatusBadge status={submission.status} />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Link
                       href={`/admin/undangan-kertas/${submission.id}`}
-                      className="rounded-full border border-zinc-200 px-3 py-1.5 text-sm text-zinc-900 hover:bg-zinc-50"
+                      className="inline-flex min-h-11 items-center rounded-full border border-zinc-200 px-4 text-sm md:min-h-8 md:px-3 text-zinc-900 hover:bg-zinc-50"
                     >
                       Buka
                     </Link>

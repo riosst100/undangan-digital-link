@@ -45,6 +45,8 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState<"section" | "theme">("section");
   const [preview, setPreview] = useState(false);
+  // Below `lg` only one of the three panes is shown at a time.
+  const [pane, setPane] = useState<"structure" | "canvas" | "inspector">("canvas");
   const [pvMobile, setPvMobile] = useState(true);
   const [win, setWin] = useState({ w: 0, h: 0 });
 
@@ -72,12 +74,19 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const [avail, setAvail] = useState({ w: 0, h: 0 });
 
+  const measured = useRef(false);
+
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
     const ro = new ResizeObserver(([entry]) => {
       const w = Math.round(entry.contentRect.width);
       const h = Math.round(entry.contentRect.height);
+      if (w === 0) return; // pane hidden on small screens
+      if (!measured.current) {
+        measured.current = true;
+        if (window.innerWidth < 1024) setMobile(true);
+      }
       setAvail((prev) => (Math.abs(prev.w - w) < 2 && Math.abs(prev.h - h) < 2 ? prev : { w, h }));
     });
     ro.observe(el);
@@ -469,9 +478,22 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
         <h1 className="text-sm font-medium text-zinc-900">Customize {template.name}</h1>
         <span className="hidden text-xs text-zinc-500 sm:inline">Simpan membuat versi baru; undangan yang sudah dibuat tidak berubah.</span>
       </div>
+      <div role="group" aria-label="Panel editor" className="grid grid-cols-3 gap-1 border-b border-zinc-200 bg-white p-2 lg:hidden">
+        {([["structure", "Elemen"], ["canvas", "Kanvas"], ["inspector", "Pengaturan"]] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={pane === key}
+            onClick={() => setPane(key)}
+            className={`min-h-11 rounded-lg text-sm font-medium ${pane === key ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-600"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
     <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)_300px]">
       {/* Palette */}
-      <aside className="space-y-2 overflow-y-auto border-r border-zinc-200 bg-white p-3">
+      <aside className={`${pane === "structure" ? "" : "hidden"} space-y-2 overflow-y-auto border-r border-zinc-200 bg-white p-3 lg:block`}>
         <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Elemen</p>
         <p className="text-xs text-zinc-500">Seret ke kanvas, atau klik untuk menambah di akhir.</p>
         {SECTION_TYPES.map((type) => (
@@ -560,9 +582,10 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
       </aside>
 
       {/* Canvas */}
-      <div ref={viewportRef} className="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
-        <div className="sticky top-0 z-40 flex items-center justify-between border-b border-zinc-200 bg-white/95 px-3 py-2 backdrop-blur">
-          <div className="flex gap-1 text-xs">
+      <div ref={viewportRef} className={`${pane === "canvas" ? "" : "hidden"} min-h-0 min-w-0 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable] lg:block`}>
+        <div className="z-40 lg:sticky lg:top-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-white/95 px-3 py-2 backdrop-blur">
+          <div className="flex flex-wrap gap-1 text-xs">
             {[true, false].map((m) => (
               <button
                 key={String(m)}
@@ -573,7 +596,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                 {m ? "Mobile 390" : "Desktop 1280"}
               </button>
             ))}
-          <div className="ml-3 flex gap-1 text-xs">
+          <div className="flex gap-1 text-xs lg:ml-3">
             {(["one", "all"] as const).map((v) => (
               <button
                 key={v}
@@ -587,7 +610,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
           </div>
           {zoom < 1 ? <span className="ml-2 self-center text-xs text-zinc-500">Skala {Math.round(zoom * 100)}%</span> : null}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 lg:gap-3">
             <div className="flex gap-1">
               <button
                 type="button"
@@ -628,7 +651,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
         </div>
 
         {view === "one" && sections.length > 0 ? (
-          <div className="sticky top-[49px] z-30 flex gap-1 overflow-x-auto border-b border-zinc-200 bg-zinc-50 px-3 py-1.5">
+          <div className="flex gap-1 overflow-x-auto border-b border-zinc-200 bg-zinc-50 px-3 py-1.5">
             {sections.map((section, i) => (
               <button
                 key={section.uid}
@@ -647,6 +670,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
             ))}
           </div>
         ) : null}
+        </div>
         <div ref={canvasRef} className={`builder-canvas ${mobile ? "py-6" : ""}`} >
           {mobile ? (
             <div className="relative mx-auto rounded-[3rem] border-[12px] border-zinc-900 bg-zinc-900 shadow-2xl" style={{ width: PHONE_W, zoom }}>
@@ -681,7 +705,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
       </div>
 
       {/* Inspector */}
-      <aside className="space-y-4 overflow-y-auto border-l border-zinc-200 bg-white p-3">
+      <aside className={`${pane === "inspector" ? "" : "hidden"} space-y-4 overflow-y-auto border-l border-zinc-200 bg-white p-3 lg:block`}>
         <div className="flex gap-1 text-xs">
           {(["section", "theme"] as const).map((t) => (
             <button
@@ -1164,8 +1188,8 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => setPreview(false)} className="ml-auto rounded-full bg-zinc-900 px-4 py-1.5 text-sm text-white">
-            ✕ Tutup (Esc)
+          <button type="button" onClick={() => setPreview(false)} className="ml-auto shrink-0 rounded-full bg-zinc-900 px-4 py-1.5 text-sm text-white">
+            ✕ Tutup<span className="hidden sm:inline"> (Esc)</span>
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-auto">
@@ -1173,7 +1197,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
             <div className="flex justify-center py-5">
               <div
                 className="relative rounded-[3rem] border-[12px] border-zinc-900 bg-zinc-900 shadow-2xl"
-                style={{ width: PHONE_W, zoom: win.h ? Math.min(1, (win.h - 110) / PHONE_H) : 1 }}
+                style={{ width: PHONE_W, zoom: win.h ? Math.min(1, (win.h - 110) / PHONE_H, (win.w - 16) / PHONE_W) : 1 }}
               >
                 <div className="pointer-events-none absolute left-1/2 top-0 z-50 h-6 w-32 -translate-x-1/2 rounded-b-2xl bg-zinc-900" />
                 <div

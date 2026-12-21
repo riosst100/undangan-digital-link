@@ -107,7 +107,7 @@ export function EditTemplateForm({
             </div>
           ))}
         </div>
-        <input type="file" accept="image/png,image/jpeg,image/webp" multiple disabled={busy} onChange={handleAddImages} className="mt-3 text-sm" />
+        <input type="file" accept="image/png,image/jpeg,image/webp" multiple disabled={busy} onChange={handleAddImages} className="mt-3 w-full text-sm" />
       </div>
 
       <div className="flex gap-3">

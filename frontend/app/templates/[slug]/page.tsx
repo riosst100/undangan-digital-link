@@ -38,9 +38,9 @@ export default async function TemplateDetailPage({ params }: PageProps) {
 
   return (
     <div className="relative">
-      <div className="sticky top-0 z-50 flex items-center justify-between gap-3 bg-ink px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-xs text-white">
+      <div className="sticky top-0 z-50 flex items-center justify-between gap-3 bg-ink px-4 pt-[env(safe-area-inset-top)] text-xs text-white">
         <span className="min-w-0 truncate">Mode Demo — {preview.name} (data mempelai contoh)</span>
-        <Link href="/#katalog" className="shrink-0 py-2 underline underline-offset-2">
+        <Link href="/#katalog" className="inline-flex min-h-11 shrink-0 items-center underline underline-offset-2">
           ← Katalog
         </Link>
       </div>

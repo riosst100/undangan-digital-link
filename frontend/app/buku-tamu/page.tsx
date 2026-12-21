@@ -21,10 +21,10 @@ export default async function GuestbookPage({ searchParams }: PageProps<"/buku-t
       <div className="mx-auto max-w-3xl">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <Link href="/dashboard" className="text-sm text-[#81786E] hover:text-[#302C27]">
+            <Link href="/dashboard" className="inline-flex min-h-11 items-center text-sm text-[#81786E] hover:text-[#302C27]">
               ← Undangan Saya
             </Link>
-            <h1 className="mt-2 font-[family-name:var(--font-heading)] text-2xl font-medium text-[#302C27]">
+            <h1 className="font-[family-name:var(--font-heading)] text-2xl font-medium text-[#302C27]">
               Buku Tamu
             </h1>
             {user ? <p className="mt-1 text-sm text-[#81786E]">Masuk sebagai {user.name}</p> : null}

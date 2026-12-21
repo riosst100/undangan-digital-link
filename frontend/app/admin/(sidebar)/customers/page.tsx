@@ -16,7 +16,7 @@ export default async function AdminCustomersPage() {
         <p className="mt-6 text-sm text-zinc-500">Belum ada customer yang mendaftar.</p>
       ) : (
         <div className="mt-6 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-          <table className="w-full text-left text-sm">
+          <table className="table-cards w-full text-left text-sm">
             <thead className="border-b border-zinc-200 text-xs uppercase tracking-wide text-zinc-500">
               <tr>
                 <th className="px-4 py-3">Nama</th>
@@ -28,10 +28,10 @@ export default async function AdminCustomersPage() {
             <tbody>
               {customers.map((customer) => (
                 <tr key={customer.id} className="border-b border-zinc-100 last:border-0">
-                  <td className="px-4 py-3 font-medium text-zinc-900">{customer.name}</td>
-                  <td className="px-4 py-3 text-zinc-700">{customer.email}</td>
-                  <td className="px-4 py-3 text-zinc-700">{customer.invitations_count ?? 0}</td>
-                  <td className="px-4 py-3 text-zinc-700">{formatDate(customer.created_at)}</td>
+                  <td data-label="Nama" className="px-4 py-3 font-medium text-zinc-900">{customer.name}</td>
+                  <td data-label="Email" className="px-4 py-3 text-zinc-700">{customer.email}</td>
+                  <td data-label="Undangan Dibuat" className="px-4 py-3 text-zinc-700">{customer.invitations_count ?? 0}</td>
+                  <td data-label="Bergabung" className="px-4 py-3 text-zinc-700">{formatDate(customer.created_at)}</td>
                 </tr>
               ))}
             </tbody>

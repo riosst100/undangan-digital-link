@@ -6,8 +6,8 @@ export default async function DashboardPage() {
   const user = await getServerUser();
 
   return (
-    <div className="min-h-dvh bg-[#FBF7F0] p-8">
-      <div className="flex items-start justify-between gap-4">
+    <div className="min-h-dvh bg-[#FBF7F0] px-4 py-8 sm:px-8">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-[family-name:var(--font-heading)] text-2xl font-medium text-[#302C27]">
             Undangan Saya
@@ -17,7 +17,7 @@ export default async function DashboardPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/buku-tamu"
-            className="rounded-full bg-[#C9A86A] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#b8975a]"
+            className="inline-flex min-h-11 items-center rounded-full bg-[#C9A86A] px-4 text-sm font-medium text-white transition-colors hover:bg-[#b8975a]"
           >
             Buku Tamu
           </Link>

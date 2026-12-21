@@ -52,8 +52,8 @@ function AdminLoginForm() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-zinc-100 px-6">
-      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-8 shadow-sm">
+    <div className="flex min-h-dvh items-center justify-center bg-zinc-100 px-4 py-8">
+      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 sm:p-8 shadow-sm">
         <h1 className="text-2xl font-semibold text-zinc-900">Admin Login</h1>
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
         <input
@@ -62,7 +62,7 @@ function AdminLoginForm() {
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+          className="w-full rounded-lg border border-zinc-300 min-h-11 px-3 py-2 text-sm"
         />
         <input
           type="password"
@@ -70,12 +70,12 @@ function AdminLoginForm() {
           placeholder="Kata sandi"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+          className="w-full rounded-lg border border-zinc-300 min-h-11 px-3 py-2 text-sm"
         />
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="min-h-11 w-full rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
         >
           {loading ? "Memproses..." : "Masuk"}
         </button>
