@@ -41,12 +41,8 @@ DELETE /api/customer/invitations/{id}
 POST   /api/customer/invitations/{id}/publish
 POST   /api/customer/invitations/{id}/unpublish
 
-PATCH  /api/customer/invitations/{id}/couple
-PUT    /api/customer/invitations/{id}/events
-PUT    /api/customer/invitations/{id}/story
-PUT    /api/customer/invitations/{id}/gallery
-PUT    /api/customer/invitations/{id}/gift
-PUT    /api/customer/invitations/{id}/music
+PUT    /api/customer/invitations/{id}/content   (replaces couple, events, story, gallery, gifts together)
+GET    /api/customer/invitations/{id}/preview   (same payload as the public page, also for drafts)
 
 GET    /api/customer/invitations/{id}/guests
 POST   /api/customer/invitations/{id}/guests
@@ -54,13 +50,11 @@ PATCH  /api/customer/invitations/{id}/guests/{guestId}
 DELETE /api/customer/invitations/{id}/guests/{guestId}
 
 GET    /api/customer/invitations/{id}/rsvps
-GET    /api/customer/invitations/{id}/analytics
 ```
 
 ## Media
 ```
-POST   /api/media               (multipart upload; returns media record + variants)
-DELETE /api/media/{id}
+POST   /api/customer/media      (multipart `image`, max 5 MB; returns { id, url })
 ```
 
 ## Public (no auth)

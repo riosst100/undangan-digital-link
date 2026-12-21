@@ -29,7 +29,7 @@ async function getSessionUser(request: NextRequest): Promise<SessionUser | null>
 }
 
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
 
   // /admin/login is reachable by anyone (it's the admin sign-in page
   // itself) — everything else under /admin, plus all of /dashboard and
@@ -45,13 +45,13 @@ export async function proxy(request: NextRequest) {
 
   if (isAdminRoute && !user) {
     const loginUrl = new URL("/admin/login", request.url);
-    loginUrl.searchParams.set("redirect", pathname);
+    loginUrl.searchParams.set("redirect", pathname + search);
     return NextResponse.redirect(loginUrl);
   }
 
   if (isDashboardRoute && !user) {
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("redirect", pathname);
+    loginUrl.searchParams.set("redirect", pathname + search);
     return NextResponse.redirect(loginUrl);
   }
 

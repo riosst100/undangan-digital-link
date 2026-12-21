@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { login, logout } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 
@@ -18,7 +18,6 @@ const DEV_CREDENTIALS =
     : { email: "", password: "" };
 
 function AdminLoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState(DEV_CREDENTIALS.email);
   const [password, setPassword] = useState(DEV_CREDENTIALS.password);
@@ -38,8 +37,8 @@ function AdminLoginForm() {
         return;
       }
 
-      router.push(resolveRedirectTarget(searchParams.get("redirect")));
-      router.refresh();
+      // Full page load: the client router may still hold the "not logged in" redirect for this page.
+      window.location.assign(resolveRedirectTarget(searchParams.get("redirect")));
     } catch (err) {
       setError(
         err instanceof ApiError

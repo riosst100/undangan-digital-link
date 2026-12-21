@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
+use App\Http\Controllers\Admin\InvitationController as AdminInvitationController;
 use App\Http\Controllers\Admin\TahlilInvitationController;
 use App\Http\Controllers\Admin\TahlilSubmissionController as AdminTahlilSubmissionController;
 use App\Http\Controllers\Admin\TahlilSubmissionCsvController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\Admin\TemplateController as AdminTemplateController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Customer\GuestController as CustomerGuestController;
 use App\Http\Controllers\Customer\InvitationController as CustomerInvitationController;
+use App\Http\Controllers\Customer\MediaController as CustomerMediaController;
 use App\Http\Controllers\Public\InvitationController as PublicInvitationController;
 use App\Http\Controllers\Public\TahlilSubmissionController as PublicTahlilSubmissionController;
 use App\Http\Controllers\Public\TemplateCatalogController;
@@ -30,6 +32,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('invitations/{invitation}/publish', [CustomerInvitationController::class, 'publish']);
         Route::post('invitations/{invitation}/unpublish', [CustomerInvitationController::class, 'unpublish']);
 
+        Route::put('invitations/{invitation}/content', [CustomerInvitationController::class, 'updateContent']);
+        Route::get('invitations/{invitation}/preview', [CustomerInvitationController::class, 'preview']);
+        Route::get('invitations/{invitation}/rsvps', [CustomerInvitationController::class, 'rsvps']);
+
+        Route::post('media', [CustomerMediaController::class, 'store'])->middleware('throttle:60,1');
+
         Route::scopeBindings()->group(function () {
             Route::get('invitations/{invitation}/guests', [CustomerGuestController::class, 'index']);
             Route::post('invitations/{invitation}/guests', [CustomerGuestController::class, 'store']);
@@ -37,8 +45,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('invitations/{invitation}/guests/{guest}', [CustomerGuestController::class, 'destroy']);
         });
 
-        // Couple/events/story/gallery/gift/music sub-resources and rsvps
-        // listing are implemented incrementally in Phase 4.
+        // Music is not implemented yet.
     });
 
     Route::middleware('can:admin')->prefix('admin')->group(function () {
@@ -51,6 +58,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('templates/{template}/images', [AdminTemplateController::class, 'removeImage']);
         Route::delete('templates/{template}', [AdminTemplateController::class, 'destroy']);
 
+        Route::get('invitations', [AdminInvitationController::class, 'index']);
         Route::get('customers', [AdminCustomerController::class, 'index']);
 
         Route::post('tahlil-invitations/pdf', [TahlilInvitationController::class, 'pdf']);
@@ -63,7 +71,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('tahlil-submissions/{submission}', [AdminTahlilSubmissionController::class, 'destroy'])->whereUuid('submission');
         Route::get('tahlil-submissions/{submission}/pdf', [AdminTahlilSubmissionController::class, 'pdf'])->whereUuid('submission');
 
-        // Invitations oversight, theme management. See docs/api.md — implemented incrementally in Phase 6.
+        // Theme management. See docs/api.md — implemented incrementally in Phase 6.
     });
 });
 

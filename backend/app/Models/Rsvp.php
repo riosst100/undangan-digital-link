@@ -11,7 +11,7 @@ class Rsvp extends Model
 {
     use HasFactory, HasUuid;
 
-    protected $fillable = ['invitation_id', 'guest_id', 'attendance', 'guest_count', 'message'];
+    protected $fillable = ['invitation_id', 'guest_id', 'name', 'attendance', 'guest_count', 'message'];
 
     public function invitation(): BelongsTo
     {

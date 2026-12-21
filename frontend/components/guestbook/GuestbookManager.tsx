@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateShareMessage } from "@/lib/api/guestbook";
 import { DEFAULT_GREETING_KEY, findGreetingTemplate } from "@/lib/greeting-templates";
+import { coupleNames } from "@/lib/couple-names";
 import type { CustomerInvitation } from "@/types/guestbook";
 import { GuestList } from "./GuestList";
 import { ShareMessageEditor } from "./ShareMessageEditor";
@@ -16,12 +17,6 @@ const STATUS_LABEL: Record<SaveStatus, string> = {
   saved: "Semua perubahan tersimpan",
   error: "Gagal menyimpan — periksa koneksi Anda",
 };
-
-export function coupleNames(invitation: CustomerInvitation): string {
-  const groom = invitation.couple?.groom_nickname || invitation.couple?.groom_name;
-  const bride = invitation.couple?.bride_nickname || invitation.couple?.bride_name;
-  return groom && bride ? `${groom} & ${bride}` : groom || bride || invitation.slug;
-}
 
 function withShareDefaults(invitation: CustomerInvitation): CustomerInvitation {
   const shareTemplate = invitation.share_template ?? DEFAULT_GREETING_KEY;
@@ -59,10 +54,10 @@ export function GuestbookManager({ invitations: initialInvitations, initialInvit
       <div className="mt-8 rounded-2xl bg-white p-8 text-center shadow-sm">
         <p className="text-sm text-[#81786E]">Anda belum memiliki undangan. Buat undangan terlebih dahulu.</p>
         <Link
-          href="/"
-          className="mt-4 inline-block rounded-full bg-[#C9A86A] px-5 py-2 text-sm font-medium text-white"
+          href="/dashboard/baru"
+          className="mt-4 inline-flex min-h-11 items-center rounded-full bg-gold-deep px-5 text-sm font-medium text-white"
         >
-          Pilih Desain Undangan
+          Buat Undangan
         </Link>
       </div>
     );

@@ -9,10 +9,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Validation\Rule;
 
 class Invitation extends Model
 {
     use HasFactory, HasUuid, SoftDeletes;
+
+    /** First path segments used by the site and API; an invitation there would be unreachable. */
+    private const RESERVED_SLUGS = [
+        'admin', 'api', 'buku-tamu', 'dashboard', 'form', 'login', 'register', 'sanctum',
+        'storage', 'templates', 'up', '_next', 'favicon', 'produk', 'harga', 'reseller', 'tentang-kami',
+    ];
+
+    public static function slugRules(?string $ignoreId = null): array
+    {
+        return [
+            'string', 'max:100', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
+            Rule::notIn(self::RESERVED_SLUGS),
+            Rule::unique('invitations', 'slug')->ignore($ignoreId),
+        ];
+    }
 
     protected $fillable = [
         'user_id', 'slug', 'template_id', 'template_version_id',

@@ -2,13 +2,12 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { register } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { resolveRedirectTarget, withRedirect } from "@/lib/auth-redirect";
 
 function RegisterForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -22,8 +21,8 @@ function RegisterForm() {
     setLoading(true);
     try {
       await register(name, email, password);
-      router.push(resolveRedirectTarget(searchParams.get("redirect")));
-      router.refresh();
+      // Full page load: the client router may still hold the "not logged in" redirect for this page.
+      window.location.assign(resolveRedirectTarget(searchParams.get("redirect")));
     } catch (err) {
       setError(
         err instanceof ApiError

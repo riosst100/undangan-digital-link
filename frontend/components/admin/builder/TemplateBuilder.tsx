@@ -39,7 +39,7 @@ type Drag = { kind: "new"; type: SectionType } | { kind: "move"; uid: string };
 
 export function TemplateBuilder({ template }: { template: AdminTemplate }) {
   const [sections, setSections] = useState<BuilderSection[]>(() =>
-    (template.latest_version?.schema.sections ?? []).map((s) => ({ ...s, uid: newUid() })),
+    (template.latest_version?.schema.sections ?? []).map((s, i) => ({ ...s, uid: `initial${i}` })),
   );
   const [theme, setTheme] = useState<ThemeTokens>(template.theme as ThemeTokens);
   const [selected, setSelected] = useState<string | null>(null);
@@ -230,6 +230,8 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
   const [selectedCt, setSelectedCt] = useState<{ uid: string; idx: number } | null>(null);
   const [containerList, setContainerList] = useState<{ idx: number; cols: number }[]>([]);
   const [elementList, setElementList] = useState<{ idx: number; tag: string; label: string }[]>([]);
+  // Reads the rendered canvas, so it runs after every render; unchanged lists keep their identity, which ends the loop.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const root = canvasRef.current;
     const list = selected

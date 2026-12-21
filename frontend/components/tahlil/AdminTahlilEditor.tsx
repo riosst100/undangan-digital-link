@@ -98,7 +98,9 @@ export function AdminTahlilEditor({ submission }: { submission?: TahlilSubmissio
    */
   const syncing = useRef(false);
   const latest = useRef({ form, status });
-  latest.current = { form, status };
+  useEffect(() => {
+    latest.current = { form, status };
+  });
 
   async function sync(silent: boolean) {
     if (syncing.current) return;

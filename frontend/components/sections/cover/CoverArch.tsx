@@ -27,17 +27,14 @@ export function CoverArch({ content }: { content: CoverContent }) {
         className="relative w-full max-w-[min(280px,72vw)]"
       >
         <div
-          className="relative aspect-[5/7] w-full text-[var(--color-secondary)]"
-          style={{ clipPath: "path('M0 140V50C0 22 22 0 50 0S100 22 100 50V140Z')" }}
+          className="relative aspect-[5/7] w-full overflow-hidden text-[var(--color-secondary)]"
+          style={{ borderRadius: "50% 50% 0 0 / 35.7% 35.7% 0 0" }}
         >
           <ArchFrame className="absolute inset-0 h-full w-full" />
           {content.coverPhotoUrl ? (
             <div
               className="absolute inset-0 bg-cover bg-center"
-              style={{
-                backgroundImage: `url(${content.coverPhotoUrl})`,
-                clipPath: "path('M0 140V50C0 22 22 0 50 0S100 22 100 50V140Z')",
-              }}
+              style={{ backgroundImage: `url(${content.coverPhotoUrl})` }}
             />
           ) : null}
         </div>

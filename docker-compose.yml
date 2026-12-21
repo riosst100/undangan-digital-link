@@ -17,6 +17,7 @@ services:
       APP_URL: http://localhost:${BACKEND_PORT:-8001}
       FRONTEND_URL: http://localhost:${FRONTEND_PORT:-3100}
       SANCTUM_STATEFUL_DOMAINS: localhost:${FRONTEND_PORT:-3100}
+      APP_LOCALE: id
       SESSION_DOMAIN: localhost
       DB_CONNECTION: pgsql
       DB_HOST: postgres

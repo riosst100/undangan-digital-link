@@ -20,6 +20,7 @@ export function RsvpForm({ content }: { content: RsvpContent }) {
   const [attendance, setAttendance] = useState<"attending" | "not_attending" | "maybe">("attending");
   const [guestCount, setGuestCount] = useState(1);
   const [message, setMessage] = useState("");
+  const [name, setName] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -28,9 +29,15 @@ export function RsvpForm({ content }: { content: RsvpContent }) {
     setStatus("loading");
     setError(null);
 
+    if (content.invitationSlug === "demo") {
+      setStatus("done"); // template demo: nothing to send
+      return;
+    }
+
     try {
       await submitRsvp(content.invitationSlug, {
         guestToken: content.guestToken ?? undefined,
+        name: content.guestToken ? undefined : name,
         attendance,
         guestCount,
         message: message || undefined,
@@ -78,6 +85,20 @@ export function RsvpForm({ content }: { content: RsvpContent }) {
             {error}
           </p>
         ) : null}
+
+        {content.guestToken ? null : (
+          <label className="flex flex-col gap-2">
+            <span className="text-[15px] font-medium sm:text-sm">Nama Anda</span>
+            <input
+              required
+              maxLength={255}
+              autoComplete="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-[var(--color-secondary)] bg-white/70 px-4 py-2 text-base text-[var(--color-text)] sm:text-sm"
+            />
+          </label>
+        )}
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-[15px] font-medium sm:text-sm">Apakah Anda akan hadir?</legend>
@@ -143,6 +164,7 @@ export function RsvpForm({ content }: { content: RsvpContent }) {
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Tulis ucapan untuk kedua mempelai…"
             rows={4}
+            maxLength={1000}
             className="w-full rounded-xl border border-[var(--color-secondary)] bg-white/70 px-4 py-3 text-base text-[var(--color-text)] sm:text-sm"
           />
         </label>

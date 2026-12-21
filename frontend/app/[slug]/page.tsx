@@ -1,10 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getPublicInvitation } from "@/lib/api/invitations";
+import { InvitationView } from "@/components/invitation/InvitationView";
 import { ApiError } from "@/lib/api/client";
-import { ThemeProvider } from "@/lib/template-engine/theme-provider";
-import { RenderSections } from "@/lib/template-engine/render-sections";
-import { InvitationGate } from "@/components/invitation/InvitationGate";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -44,14 +42,5 @@ export default async function InvitationPage({ params, searchParams }: PageProps
 
   if (!invitation || invitation.status !== "published") notFound();
 
-  return (
-    <ThemeProvider theme={invitation.theme}>
-      <InvitationGate content={invitation.content.cover}>
-        <RenderSections
-          sections={invitation.sections}
-          getContent={(section) => invitation.content[section.type] ?? invitation.content.cover}
-        />
-      </InvitationGate>
-    </ThemeProvider>
-  );
+  return <InvitationView invitation={invitation} />;
 }

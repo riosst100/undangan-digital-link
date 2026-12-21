@@ -40,9 +40,14 @@ export default async function TemplateDetailPage({ params }: PageProps) {
     <div className="relative">
       <div className="sticky top-0 z-50 flex items-center justify-between gap-3 bg-ink px-4 pt-[env(safe-area-inset-top)] text-xs text-white">
         <span className="min-w-0 truncate">Mode Demo — {preview.name} (data mempelai contoh)</span>
-        <Link href="/#katalog" className="inline-flex min-h-11 shrink-0 items-center underline underline-offset-2">
-          ← Katalog
-        </Link>
+        <span className="flex shrink-0 gap-4">
+          <Link href="/#katalog" className="inline-flex min-h-11 items-center underline underline-offset-2">
+            ← Katalog
+          </Link>
+          <Link href={`/dashboard/baru?desain=${preview.slug}`} className="inline-flex min-h-11 items-center font-medium underline underline-offset-2">
+            Pakai desain
+          </Link>
+        </span>
       </div>
 
       <ThemeProvider theme={preview.theme}>

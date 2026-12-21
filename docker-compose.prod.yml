@@ -47,6 +47,7 @@ services:
       APP_URL: https://catalog.undangan-digital.link
       FRONTEND_URL: https://catalog.undangan-digital.link
       SANCTUM_STATEFUL_DOMAINS: catalog.undangan-digital.link
+      APP_LOCALE: id
       SESSION_DOMAIN: catalog.undangan-digital.link
       SESSION_SECURE_COOKIE: "true"
       DB_CONNECTION: pgsql

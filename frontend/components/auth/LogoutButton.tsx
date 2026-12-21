@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { logout } from "@/lib/api/auth";
 
 export function LogoutButton({ redirectTo = "/login" }: { redirectTo?: string }) {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   async function handleLogout() {
@@ -13,8 +11,8 @@ export function LogoutButton({ redirectTo = "/login" }: { redirectTo?: string })
     try {
       await logout();
     } finally {
-      router.push(redirectTo);
-      router.refresh();
+      // Full page load: the client router may still hold the "not logged in" redirect for this page.
+      window.location.assign(redirectTo);
     }
   }
 

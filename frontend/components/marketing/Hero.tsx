@@ -29,7 +29,7 @@ export function Hero() {
               href="/register"
               className="inline-flex min-h-12 items-center justify-center rounded-full bg-gold px-7 text-base font-medium text-white shadow-sm transition hover:bg-gold-deep active:scale-[0.98]"
             >
-              Buat Undangan Gratis
+              Buat Undangan
             </Link>
             <Link
               href="#katalog"
