@@ -103,6 +103,7 @@ class InvitationPayload
                 'closing' => [
                     'brideNickname' => $couple?->bride_nickname ?? $couple?->bride_name ?? '',
                     'groomNickname' => $couple?->groom_nickname ?? $couple?->groom_name ?? '',
+                    'photoUrl' => $coverPhotoUrl,
                 ],
             ],
             'seo' => [

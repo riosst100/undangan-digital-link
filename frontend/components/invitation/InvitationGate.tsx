@@ -19,7 +19,17 @@ export type GateContent = {
  * "Buka Undangan". Not a template section — applies to every template,
  * layered above whatever cover variant is configured.
  */
-export function InvitationGate({ content, children }: { content: GateContent; children: React.ReactNode }) {
+export function InvitationGate({
+  content,
+  variant,
+  children,
+}: {
+  content: GateContent;
+  /** The template's cover variant: "rustic" gets its own matching gate. */
+  variant?: string;
+  children: React.ReactNode;
+}) {
+  const rustic = variant === "rustic";
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -51,8 +61,9 @@ export function InvitationGate({ content, children }: { content: GateContent; ch
             ) : (
               <div className="absolute inset-0 bg-[var(--color-background)] bg-[image:var(--background-image)]" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/40 to-black/60" />
+            <div className={`absolute inset-0 bg-gradient-to-b ${rustic ? "from-black/45 via-[#3a2614]/45 to-[#3a2614]/80" : "from-black/30 via-black/40 to-black/60"}`} />
 
+            {rustic ? <RusticGate content={content} onOpen={() => setOpen(true)} /> : (
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -81,11 +92,55 @@ export function InvitationGate({ content, children }: { content: GateContent; ch
                 Buka Undangan
               </button>
             </motion.div>
+            )}
           </motion.div>
         ) : null}
       </AnimatePresence>
 
       {open ? children : null}
     </MotionConfig>
+  );
+}
+
+function RusticGate({ content, onOpen }: { content: GateContent; onOpen: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
+      className="relative z-10 flex w-full max-w-sm flex-col items-center text-white"
+    >
+      <p className="text-sm uppercase tracking-[0.35em]" style={{ fontFamily: "var(--font-heading)" }}>
+        Wedding Invitation
+      </p>
+      <span aria-hidden className="mt-4 h-px w-24 bg-white/70" />
+      <p className="mt-10 text-[15px] tracking-wide text-white/90">We Invited You To Celebrate Our Wedding</p>
+      <h1
+        className="mt-2 text-[clamp(1.9rem,9vw,2.8rem)] font-black uppercase leading-tight tracking-[0.08em] [overflow-wrap:anywhere] [text-wrap:balance]"
+        style={{ fontFamily: "var(--font-heading)" }}
+      >
+        {content.brideNickname} &amp; {content.groomNickname}
+      </h1>
+      <p className="mt-2 text-base tracking-wide">{content.eventDate}</p>
+
+      <div className="mt-8 w-full rounded-[var(--radius-card)] bg-black/25 px-5 py-5 ring-1 ring-white/15 backdrop-blur-sm">
+        <p className="text-sm">Kepada Yth: Bpk/Ibu/Saudara/i</p>
+        <p className="mt-1 text-xl [overflow-wrap:anywhere]" style={{ fontFamily: "var(--font-heading)" }}>
+          {content.guestName || "Tamu Undangan"}
+        </p>
+        <p className="mt-3 text-xs text-white/75">*) Mohon maaf apabila ada kesalahan penulisan nama/gelar</p>
+        <button
+          type="button"
+          onClick={onOpen}
+          className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-primary)] px-8 text-base font-medium text-white shadow-lg transition-transform active:scale-95"
+        >
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m4 7 8 6 8-6" />
+          </svg>
+          Buka Undangan
+        </button>
+      </div>
+    </motion.div>
   );
 }

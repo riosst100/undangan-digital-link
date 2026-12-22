@@ -51,7 +51,10 @@ export default async function TemplateDetailPage({ params }: PageProps) {
       </div>
 
       <ThemeProvider theme={preview.theme}>
-        <InvitationGate content={DUMMY_INVITATION_CONTENT.cover as CoverContent}>
+        <InvitationGate
+          content={DUMMY_INVITATION_CONTENT.cover as CoverContent}
+          variant={preview.sections.find((section) => section.type === "cover" && section.enabled)?.variant}
+        >
           <RenderSections sections={preview.sections} getContent={(section) => DUMMY_INVITATION_CONTENT[section.type]} />
         </InvitationGate>
       </ThemeProvider>

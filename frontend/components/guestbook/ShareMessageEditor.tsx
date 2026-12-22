@@ -18,8 +18,8 @@ export function ShareMessageEditor({ shareTemplate, shareMessage, onChange, onBl
   }
 
   return (
-    <section className="rounded-2xl bg-white p-4 sm:p-6 shadow-sm">
-      <label htmlFor="share-template" className="text-sm font-medium text-[#302C27]">
+    <section className="rounded-2xl border border-line/80 bg-white p-5 shadow-soft sm:p-6">
+      <label htmlFor="share-template" className="text-sm font-medium text-ink">
         2. Pilih ucapan
       </label>
       <select
@@ -27,7 +27,7 @@ export function ShareMessageEditor({ shareTemplate, shareMessage, onChange, onBl
         value={shareTemplate}
         onChange={(e) => handleTemplateChange(e.target.value)}
         onBlur={onBlur}
-        className="mt-2 w-full rounded-lg border border-[#E8DCC8] bg-white px-3 py-2 text-sm"
+        className="mt-2 w-full min-h-11 rounded-xl border border-line bg-white px-3.5 py-2 text-[15px] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
       >
         {GREETING_TEMPLATES.map((template) => (
           <option key={template.key} value={template.key}>
@@ -42,9 +42,9 @@ export function ShareMessageEditor({ shareTemplate, shareMessage, onChange, onBl
         onChange={(e) => onChange(shareTemplate, e.target.value)}
         onBlur={onBlur}
         rows={10}
-        className="mt-3 w-full rounded-lg border border-[#E8DCC8] px-3 py-2 text-sm leading-relaxed"
+        className="mt-3 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-[15px] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 leading-relaxed"
       />
-      <p className="mt-1 text-xs text-[#81786E]">
+      <p className="mt-1 text-xs text-stone">
         Teks boleh diubah. <code>{"{nama_tamu}"}</code>, <code>{"{mempelai}"}</code>, dan{" "}
         <code>{"{link_undangan}"}</code> akan diganti otomatis untuk tiap tamu.
       </p>

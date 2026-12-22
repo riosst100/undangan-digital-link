@@ -12,7 +12,7 @@ import {
 } from "@/lib/api/customer-invitations";
 import { slugify } from "@/lib/slug";
 import type { EditableInvitation, EventType, InvitationContent } from "@/types/customer-invitation";
-import { CARD, DANGER, INPUT, PRIMARY, SECONDARY, STATUS_LABEL } from "./ui";
+import { CARD, DANGER, INPUT, PRIMARY, SECONDARY, STATUS_LABEL } from "@/lib/ui";
 
 type Couple = NonNullable<InvitationContent["couple"]>;
 type FormState = InvitationContent & { couple: Couple };
@@ -70,11 +70,19 @@ function Field({
   );
 }
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+const SECTIONS = [
+  { id: "mempelai", label: "Mempelai" },
+  { id: "acara", label: "Acara" },
+  { id: "cerita", label: "Cerita" },
+  { id: "galeri", label: "Galeri" },
+  { id: "tanda-kasih", label: "Tanda Kasih" },
+];
+
+function Section({ id, title, hint, children }: { id: string; title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className={`${CARD} space-y-4`}>
+    <section id={id} className={`${CARD} scroll-mt-48 space-y-5 sm:scroll-mt-36`}>
       <div>
-        <h2 className="font-[family-name:var(--font-heading)] text-lg font-medium text-ink">{title}</h2>
+        <h2 className="text-lg font-bold tracking-tight text-ink">{title}</h2>
         {hint ? <p className="mt-1 text-sm text-stone">{hint}</p> : null}
       </div>
       {children}
@@ -94,7 +102,7 @@ function Item({
   children: ReactNode;
 }) {
   return (
-    <div role="group" aria-label={`${label} ${index + 1}`} className="space-y-4 rounded-xl border border-beige p-4">
+    <div role="group" aria-label={`${label} ${index + 1}`} className="space-y-4 rounded-2xl border border-line bg-canvas/60 p-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium text-stone">{label} {index + 1}</p>
         <div className="flex">
@@ -121,12 +129,12 @@ function PhotoField({
     <div className="flex items-center gap-4">
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={label} className="size-20 shrink-0 rounded-xl object-cover" />
+        <img src={url} alt={label} className="size-20 shrink-0 rounded-2xl object-cover ring-1 ring-line" />
       ) : (
-        <div aria-hidden className="size-20 shrink-0 rounded-xl bg-sand" />
+        <div aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-2xl border border-dashed border-line bg-mist text-pebble">+</div>
       )}
       <div className="flex flex-wrap gap-2">
-        <label className={`${SECONDARY} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-deep ${disabled ? "opacity-60" : ""}`}>
+        <label className={`${SECONDARY} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-deep ${disabled ? "opacity-60" : ""}`}>
           {url ? `Ganti ${label.toLowerCase()}` : `Pilih ${label.toLowerCase()}`}
           <input
             type="file"
@@ -284,11 +292,19 @@ export function InvitationEditor({ invitation }: { invitation: EditableInvitatio
         ) : null}
       </section>
 
-      <Section title="Mempelai">
+      <nav aria-label="Bagian undangan" className="scrollbar-none sticky top-[var(--shell-header,4rem)] z-10 -mx-4 flex gap-2 overflow-x-auto bg-canvas/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
+        {SECTIONS.map((item) => (
+          <a key={item.id} href={`#${item.id}`} className="inline-flex min-h-9 shrink-0 items-center rounded-full border border-line bg-white px-3.5 text-sm font-medium text-ink-soft transition-colors hover:border-brand/40 hover:text-brand">
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <Section id="mempelai" title="Mempelai">
         <div className="grid gap-6 md:grid-cols-2">
           {PEOPLE.map(({ key, label, parents }) => (
             <div key={key} role="group" aria-label={label} className="space-y-4">
-              <h3 className="text-sm font-medium text-stone">{label}</h3>
+              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-brand">{label}</h3>
               <Field label="Nama lengkap" required value={form.couple[`${key}_name`]} onChange={(v) => setCouple({ [`${key}_name`]: v })} />
               <Field label="Nama panggilan" value={form.couple[`${key}_nickname`]} onChange={(v) => setCouple({ [`${key}_nickname`]: v })} />
               <Field label="Orang tua" placeholder={parents} value={form.couple[`${key}_parents`]} onChange={(v) => setCouple({ [`${key}_parents`]: v })} />
@@ -305,7 +321,7 @@ export function InvitationEditor({ invitation }: { invitation: EditableInvitatio
         </div>
       </Section>
 
-      <Section title="Acara" hint="Isi minimal satu acara sebelum mempublikasikan undangan.">
+      <Section id="acara" title="Acara" hint="Isi minimal satu acara sebelum mempublikasikan undangan.">
         {form.events.map((event, i) => (
           <Item
             key={i}
@@ -352,7 +368,7 @@ export function InvitationEditor({ invitation }: { invitation: EditableInvitatio
         ) : null}
       </Section>
 
-      <Section title="Cerita" hint="Opsional. Tidak ditampilkan kalau kosong.">
+      <Section id="cerita" title="Cerita" hint="Opsional. Tidak ditampilkan kalau kosong.">
         <Field label="Judul bagian" placeholder="Kisah Kami" value={form.story.title} onChange={(v) => patch((prev) => ({ story: { ...prev.story, title: v } }))} />
         {form.story.items.map((item, i) => {
           const set = (values: Partial<typeof item>) => setStory((items) => items.map((row, n) => (n === i ? { ...row, ...values } : row)));
@@ -371,11 +387,12 @@ export function InvitationEditor({ invitation }: { invitation: EditableInvitatio
         ) : null}
       </Section>
 
-      <Section title="Galeri" hint={`Maksimal ${MAX.gallery} foto. Foto pertama menjadi foto sampul undangan.`}>
+      <Section id="galeri" title="Galeri" hint={`Maksimal ${MAX.gallery} foto. Foto pertama menjadi foto sampul undangan.`}>
         {form.gallery.length > 0 ? (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {form.gallery.map((photo, i) => (
-              <li key={`${photo.media_id}-${i}`} className="overflow-hidden rounded-xl border border-beige">
+              <li key={`${photo.media_id}-${i}`} className="relative overflow-hidden rounded-2xl border border-line bg-white">
+                {i === 0 ? <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-xs font-semibold text-brand shadow-sm">Sampul</span> : null}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={photo.url ?? ""} alt={`Foto ${i + 1}`} loading="lazy" className="aspect-square w-full object-cover" />
                 <div className="flex items-center justify-between">
@@ -388,7 +405,7 @@ export function InvitationEditor({ invitation }: { invitation: EditableInvitatio
           </ul>
         ) : null}
         {form.gallery.length < MAX.gallery ? (
-          <label className={`${SECONDARY} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-deep ${locked ? "opacity-60" : ""}`}>
+          <label className={`${SECONDARY} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-deep ${locked ? "opacity-60" : ""}`}>
             + Tambah foto
             <input
               type="file"
@@ -406,7 +423,7 @@ export function InvitationEditor({ invitation }: { invitation: EditableInvitatio
         ) : null}
       </Section>
 
-      <Section title="Tanda Kasih" hint="Opsional. Nomor rekening akan terlihat oleh semua orang yang membuka undangan.">
+      <Section id="tanda-kasih" title="Tanda Kasih" hint="Opsional. Nomor rekening akan terlihat oleh semua orang yang membuka undangan.">
         {form.gifts.map((gift, i) => (
           <Item key={i} label="Rekening" index={i} count={form.gifts.length} onMove={(to) => patch((prev) => ({ gifts: moved(prev.gifts, i, to) }))} onRemove={() => patch((prev) => ({ gifts: remove(prev.gifts, i) }))}>
             <div className="grid gap-4 sm:grid-cols-3">
@@ -436,7 +453,7 @@ export function InvitationEditor({ invitation }: { invitation: EditableInvitatio
 
       <button type="button" onClick={handleDelete} disabled={locked} className={DANGER}>Hapus undangan</button>
 
-      <div className="pb-safe sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-black/5 bg-cream/95 px-4 pt-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="pb-safe sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-line/80 bg-white/90 px-4 pt-3 shadow-[0_-12px_32px_-20px_rgb(29_21_48/0.25)] backdrop-blur-xl sm:-mx-6 sm:px-6">
         <button type="submit" disabled={locked || !dirty} className={PRIMARY}>{busy ? "Menyimpan…" : "Simpan"}</button>
         {dirty ? (
           <span className={`${SECONDARY} opacity-50`} aria-disabled title="Simpan dulu untuk melihat pratinjau">Pratinjau</span>

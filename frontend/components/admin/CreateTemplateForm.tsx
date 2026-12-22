@@ -136,7 +136,7 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700"
+        className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-deep transition-colors hover:bg-zinc-700"
       >
         + Buat Template
       </button>
@@ -144,7 +144,7 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 space-y-5 rounded-xl border border-zinc-200 bg-white p-5">
+    <form onSubmit={handleSubmit} className="mt-4 space-y-5 rounded-2xl border border-zinc-200 bg-white shadow-soft p-5">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-zinc-900">Template Baru</h3>
         <button
@@ -165,7 +165,7 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
             required
             value={name}
             onChange={(e) => handleNameChange(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
           />
         </label>
 
@@ -178,7 +178,7 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
               setSlugTouched(true);
               setSlug(slugify(e.target.value));
             }}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
           />
         </label>
 
@@ -190,7 +190,7 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
             required
             value={price}
             onChange={(e) => setPrice(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
           />
         </label>
 
@@ -199,7 +199,7 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
           <select
             value={tier}
             onChange={(e) => setTier(e.target.value as "standard" | "exclusive")}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
           >
             <option value="standard">Standard</option>
             <option value="exclusive">Exclusive</option>
@@ -213,7 +213,7 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={2}
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+          className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
         />
       </label>
 
@@ -283,7 +283,7 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
           <select
             value={headingFont}
             onChange={(e) => setHeadingFont(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
           >
             {FONTS.map((font) => (
               <option key={font} value={font}>
@@ -298,7 +298,7 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
           <select
             value={bodyFont}
             onChange={(e) => setBodyFont(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
           >
             {FONTS.map((font) => (
               <option key={font} value={font}>
@@ -313,7 +313,7 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
           <select
             value={animationPreset}
             onChange={(e) => setAnimationPreset(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
           >
             {ANIMATION_PRESETS.map((preset) => (
               <option key={preset} value={preset}>
@@ -327,7 +327,7 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
       <button
         type="submit"
         disabled={loading}
-        className="rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+        className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-deep disabled:opacity-60"
       >
         {loading ? "Menyimpan..." : "Simpan Template"}
       </button>

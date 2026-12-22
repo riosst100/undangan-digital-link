@@ -11,13 +11,13 @@ export function InvitationView({ invitation }: { invitation: PublicInvitation })
     ...invitation.content,
     cover,
     event: invitation.content.event && {
-      events: invitation.content.event.events.map((event) => ({ ...event, date: formatEventDate(event.date) })),
+      events: invitation.content.event.events.map((event) => ({ ...event, isoDate: event.date, date: formatEventDate(event.date) })),
     },
   };
 
   return (
     <ThemeProvider theme={invitation.theme}>
-      <InvitationGate content={cover}>
+      <InvitationGate content={cover} variant={invitation.sections.find((section) => section.type === "cover" && section.enabled)?.variant}>
         <RenderSections sections={invitation.sections} getContent={(section) => content[section.type]} />
       </InvitationGate>
     </ThemeProvider>

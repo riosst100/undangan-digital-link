@@ -8,6 +8,8 @@ export type EventContent = {
     type: string;
     title: string;
     date?: string;
+    /** Raw YYYY-MM-DD, for the countdown; `date` is already formatted for display. */
+    isoDate?: string;
     startTime?: string;
     endTime?: string;
     venueName?: string;

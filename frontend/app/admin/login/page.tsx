@@ -3,6 +3,8 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { login, logout } from "@/lib/api/auth";
+import { AuthField, AuthLayout } from "@/components/auth/AuthLayout";
+import { PRIMARY } from "@/lib/ui";
 import { ApiError } from "@/lib/api/client";
 
 function resolveRedirectTarget(raw: string | null): string {
@@ -51,35 +53,13 @@ function AdminLoginForm() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-zinc-100 px-4 py-8">
-      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 sm:p-8 shadow-sm">
-        <h1 className="text-2xl font-semibold text-zinc-900">Admin Login</h1>
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <input
-          type="email"
-          required
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-lg border border-zinc-300 min-h-11 px-3 py-2 text-sm"
-        />
-        <input
-          type="password"
-          required
-          placeholder="Kata sandi"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-lg border border-zinc-300 min-h-11 px-3 py-2 text-sm"
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          className="min-h-11 w-full rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-        >
-          {loading ? "Memproses..." : "Masuk"}
+    <AuthLayout admin title="Masuk Admin" subtitle="Khusus pengelola undangan-digital.link." error={error} onSubmit={handleSubmit}>
+      <AuthField label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} />
+      <AuthField label="Kata sandi" type="password" autoComplete="current-password" value={password} onChange={setPassword} />
+        <button type="submit" disabled={loading} className={`${PRIMARY} w-full`}>
+          {loading ? "Memproses…" : "Masuk"}
         </button>
-      </form>
-    </div>
+    </AuthLayout>
   );
 }
 

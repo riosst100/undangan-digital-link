@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { serverFetch } from "@/lib/api/server-fetch";
 import { CustomerShell } from "@/components/customer/CustomerShell";
-import { CARD } from "@/components/customer/ui";
+import { CARD } from "@/lib/ui";
 import { formatDate } from "@/lib/format";
 import type { InvitationRsvp } from "@/types/customer-invitation";
 

@@ -27,10 +27,6 @@ const MENU_GROUPS: { label: string; items: { href: string; label: string }[] }[]
     ],
   },
   {
-    label: "Alat",
-    items: [{ href: "/admin/undangan-kertas", label: "Undangan HVS" }],
-  },
-  {
     label: "Lainnya",
     items: [
       { href: "/admin/analytics", label: "Analytics" },
@@ -94,7 +90,7 @@ export function AdminSidebar({ account }: { account?: ReactNode }) {
                   onClick={close}
                   className={`flex min-h-11 items-center rounded-lg px-2 text-sm transition-colors lg:min-h-8 ${
                     active
-                      ? "bg-zinc-900 text-white"
+                      ? "bg-brand-soft font-semibold text-brand"
                       : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
                   }`}
                 >

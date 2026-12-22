@@ -8,6 +8,7 @@ import {
   PricingSection,
   ProductSection,
   ResellerSection,
+  FinalCta,
 } from "@/components/marketing/InfoSections";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import type { TemplateCatalog } from "@/types/catalog";
@@ -27,7 +28,7 @@ export default async function Home() {
   const hasCatalog = catalog !== null && (catalog.all.length > 0 || catalog.exclusive.length > 0);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-cream text-ink">
+    <div className="flex min-h-dvh flex-col bg-canvas text-ink">
       <SiteHeader />
 
       <main className="flex-1">
@@ -35,13 +36,15 @@ export default async function Home() {
         <ProductSection hasCatalog={hasCatalog} />
 
         {hasCatalog ? (
-          <div id="katalog" className="scroll-mt-14 py-4">
+          <div id="katalog" className="scroll-mt-20 py-6 sm:py-10">
             <CatalogSection
+              eyebrow="Katalog"
               title="Pilihan Desain"
               subtitle="Semua desain undangan yang tersedia untuk Anda"
               templates={catalog.all}
             />
             <CatalogSection
+              eyebrow="Koleksi"
               title="Eksklusif"
               subtitle="Koleksi paling langka — semakin jarang dipakai, semakin eksklusif"
               templates={catalog.exclusive}
@@ -54,6 +57,7 @@ export default async function Home() {
         <HowToOrderSection />
         <ResellerSection />
         <AboutSection />
+        <FinalCta />
       </main>
 
       <SiteFooter />

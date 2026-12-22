@@ -17,6 +17,14 @@ import { GiftDefault, type GiftContent } from "@/components/sections/gift/GiftDe
 import { QuoteDefault, type QuoteContent } from "@/components/sections/quote/QuoteDefault";
 import { GuestGreetingDefault, type GuestGreetingContent } from "@/components/sections/guest_greeting/GuestGreetingDefault";
 import { ClosingDefault, type ClosingContent } from "@/components/sections/closing/ClosingDefault";
+import { CoverRustic } from "@/components/sections/cover/CoverRustic";
+import { CoupleRustic } from "@/components/sections/couple/CoupleRustic";
+import { EventRustic } from "@/components/sections/event/EventRustic";
+import { GalleryRustic } from "@/components/sections/gallery/GalleryRustic";
+import { QuoteRustic } from "@/components/sections/quote/QuoteRustic";
+import { RsvpRustic } from "@/components/sections/rsvp/RsvpRustic";
+import { GiftRustic } from "@/components/sections/gift/GiftRustic";
+import { ClosingRustic } from "@/components/sections/closing/ClosingRustic";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type SectionComponent = ComponentType<{ content: any }>;
@@ -31,16 +39,19 @@ export const SECTION_REGISTRY: Registry = {
     fullscreen: CoverFullscreen,
     minimal: CoverMinimal,
     arch: CoverArch,
+    rustic: CoverRustic,
   },
   couple: {
     classic: CoupleClassic,
     split: CoupleSplit,
     overlap: CoupleOverlap,
+    rustic: CoupleRustic,
   },
   event: {
     card: EventCard,
     timeline: EventTimeline,
     ornate: EventOrnate,
+    rustic: EventRustic,
   },
   story: {
     timeline: StoryTimeline,
@@ -48,21 +59,26 @@ export const SECTION_REGISTRY: Registry = {
   gallery: {
     grid: GalleryGrid,
     masonry: GalleryMasonry,
+    rustic: GalleryRustic,
   },
   rsvp: {
     form: RsvpForm,
+    rustic: RsvpRustic,
   },
   gift: {
     default: GiftDefault,
+    rustic: GiftRustic,
   },
   quote: {
     default: QuoteDefault,
+    rustic: QuoteRustic,
   },
   guest_greeting: {
     default: GuestGreetingDefault,
   },
   closing: {
     default: ClosingDefault,
+    rustic: ClosingRustic,
   },
 };
 

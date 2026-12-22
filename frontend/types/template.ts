@@ -20,16 +20,16 @@ export const SECTION_TYPES = [
 export type SectionType = (typeof SECTION_TYPES)[number];
 
 export const SECTION_VARIANTS: Record<SectionType, string[]> = {
-  cover: ["fullscreen", "minimal", "arch"],
-  couple: ["classic", "split", "overlap"],
-  event: ["card", "timeline", "ornate"],
+  cover: ["fullscreen", "minimal", "arch", "rustic"],
+  couple: ["classic", "split", "overlap", "rustic"],
+  event: ["card", "timeline", "ornate", "rustic"],
   story: ["timeline"],
-  gallery: ["grid", "masonry"],
-  rsvp: ["form"],
-  gift: ["default"],
-  quote: ["default"],
+  gallery: ["grid", "masonry", "rustic"],
+  rsvp: ["form", "rustic"],
+  gift: ["default", "rustic"],
+  quote: ["default", "rustic"],
   guest_greeting: ["default"],
-  closing: ["default"],
+  closing: ["default", "rustic"],
   spacer: ["default"],
   container: ["default"],
 };
@@ -42,6 +42,9 @@ export const FONTS = [
   "Poppins",
   "EB Garamond",
   "Marcellus",
+  "Elsie",
+  "Elsie Swash Caps",
+  "Inria Serif",
 ] as const;
 
 export const ANIMATION_PRESETS = [

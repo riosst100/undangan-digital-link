@@ -17,7 +17,7 @@ export default async function AdminSidebarLayout({ children }: { children: React
       />
 
       <div className="min-w-0 flex-1">
-        <header className="hidden items-center justify-between border-b border-zinc-200 bg-white px-8 py-4 lg:flex">
+        <header className="hidden h-16 items-center justify-between border-b border-zinc-200 bg-white/80 px-8 backdrop-blur-xl lg:flex">
           {user ? <p className="text-sm text-zinc-600">Masuk sebagai {user.name}</p> : <span />}
           <LogoutButton redirectTo="/admin/login" />
         </header>

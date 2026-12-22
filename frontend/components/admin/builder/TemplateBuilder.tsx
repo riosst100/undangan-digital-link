@@ -645,7 +645,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
               type="button"
               onClick={save}
               disabled={saving}
-              className="rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+              className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-deep disabled:opacity-60"
             >
               {saving ? "Menyimpan..." : "Simpan"}
             </button>
@@ -999,7 +999,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                     setSelectedEl(null);
                     setSelectedCt(null);
                   }}
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
                 >
                   {SECTION_VARIANTS[selectedSection.type].map((v) => (
                     <option key={v} value={v}>{v}</option>
@@ -1081,7 +1081,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                     placeholder="https://..."
                     value={String(selectedSection.settings?.bgImage ?? "")}
                     onChange={(e) => setSetting(selectedSection.uid, "bgImage", e.target.value || undefined)}
-                    className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
                   />
                 </label>
                 {(
@@ -1095,7 +1095,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                     <select
                       value={String(selectedSection.settings?.[key] ?? opts[0])}
                       onChange={(e) => setSetting(selectedSection.uid, key, e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
                     >
                       {opts.map((o) => <option key={o} value={o}>{o}</option>)}
                     </select>
@@ -1153,7 +1153,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                 <select
                   value={theme.typography[k]}
                   onChange={(e) => setTheme((t) => ({ ...t, typography: { ...t.typography, [k]: e.target.value } }))}
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
                 >
                   {FONTS.map((f) => <option key={f} value={f}>{f}</option>)}
                 </select>
@@ -1164,7 +1164,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
               <select
                 value={theme.animations?.preset ?? "fade-up"}
                 onChange={(e) => setTheme((t) => ({ ...t, animations: { ...t.animations, preset: e.target.value } }))}
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
               >
                 {ANIMATION_PRESETS.map((p) => <option key={p} value={p}>{p}</option>)}
               </select>

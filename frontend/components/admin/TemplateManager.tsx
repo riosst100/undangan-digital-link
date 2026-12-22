@@ -41,7 +41,7 @@ export function TemplateManager({ initialTemplates }: { initialTemplates: AdminT
       {templates.length === 0 ? (
         <p className="mt-4 text-sm text-zinc-500">Belum ada template. Buat template pertama Anda.</p>
       ) : (
-        <div className="mt-4 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+        <div className="mt-4 overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-soft">
           <table className="table-cards w-full text-left text-sm">
             <thead className="border-b border-zinc-200 text-xs uppercase tracking-wide text-zinc-500">
               <tr>

@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 export type ClosingContent = {
   brideNickname: string;
   groomNickname: string;
+  /** Cover photo, used as a backdrop by some variants. */
+  photoUrl?: string | null;
 };
 
 export function ClosingDefault({ content }: { content: ClosingContent }) {

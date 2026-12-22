@@ -7,7 +7,7 @@ export default async function AdminTemplatesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-medium text-zinc-900">Templates</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Templates</h1>
       <p className="mt-1 text-sm text-zinc-600">Kelola desain undangan yang tersedia untuk customer.</p>
 
       <TemplateManager initialTemplates={templates} />

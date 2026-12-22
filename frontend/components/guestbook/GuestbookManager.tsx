@@ -51,11 +51,11 @@ export function GuestbookManager({ invitations: initialInvitations, initialInvit
 
   if (invitations.length === 0) {
     return (
-      <div className="mt-8 rounded-2xl bg-white p-8 text-center shadow-sm">
-        <p className="text-sm text-[#81786E]">Anda belum memiliki undangan. Buat undangan terlebih dahulu.</p>
+      <div className="mt-8 rounded-2xl border border-line/80 bg-white p-8 text-center shadow-soft">
+        <p className="text-sm text-stone">Anda belum memiliki undangan. Buat undangan terlebih dahulu.</p>
         <Link
           href="/dashboard/baru"
-          className="mt-4 inline-flex min-h-11 items-center rounded-full bg-gold-deep px-5 text-sm font-medium text-white"
+          className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-deep"
         >
           Buat Undangan
         </Link>
@@ -83,20 +83,20 @@ export function GuestbookManager({ invitations: initialInvitations, initialInvit
     <div className="mt-8 space-y-6">
       <p
         aria-live="polite"
-        className={`text-xs ${status === "error" ? "text-red-600" : "text-[#81786E]"}`}
+        className={`text-xs ${status === "error" ? "text-red-600" : "text-stone"}`}
       >
         {STATUS_LABEL[status]}
       </p>
 
-      <section className="rounded-2xl bg-white p-4 sm:p-6 shadow-sm">
-        <label htmlFor="invitation" className="text-sm font-medium text-[#302C27]">
+      <section className="rounded-2xl border border-line/80 bg-white p-5 shadow-soft sm:p-6">
+        <label htmlFor="invitation" className="text-sm font-semibold text-ink">
           1. Pilih undangan
         </label>
         <select
           id="invitation"
           value={selectedId}
           onChange={(e) => handleSelect(e.target.value)}
-          className="mt-2 w-full rounded-lg border border-[#E8DCC8] bg-white px-3 py-2 text-sm"
+          className="mt-2 w-full min-h-11 rounded-xl border border-line bg-white px-3.5 py-2 text-[15px] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
         >
           {invitations.map((inv) => (
             <option key={inv.id} value={inv.id}>

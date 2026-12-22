@@ -1,5 +1,5 @@
 import { serverFetch } from "@/lib/api/server-fetch";
-import { STATUS_LABEL } from "@/components/customer/ui";
+import { STATUS_LABEL } from "@/lib/ui";
 import { coupleNames } from "@/lib/couple-names";
 import { formatDate } from "@/lib/format";
 import type { InvitationSummary } from "@/types/customer-invitation";
@@ -11,7 +11,7 @@ export default async function AdminInvitationsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-medium text-zinc-900">Invitations</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Invitations</h1>
       <p className="mt-1 text-sm text-zinc-600">Semua undangan yang dibuat customer.</p>
 
       {invitations === null ? (
@@ -19,7 +19,7 @@ export default async function AdminInvitationsPage() {
       ) : invitations.length === 0 ? (
         <p className="mt-6 text-sm text-zinc-500">Belum ada undangan.</p>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-soft">
           <table className="table-cards w-full text-left text-sm">
             <thead className="border-b border-zinc-200 text-xs uppercase tracking-wide text-zinc-500">
               <tr>

@@ -60,19 +60,19 @@ export function GuestList({ invitation, coupleNames, tracker }: Props) {
   const guestCount = rows?.filter((row) => row.guest).length ?? 0;
 
   return (
-    <section className="rounded-2xl bg-white p-4 sm:p-6 shadow-sm">
+    <section className="rounded-2xl border border-line/80 bg-white p-5 shadow-soft sm:p-6">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="text-sm font-medium text-[#302C27]">3. Daftar tamu</h2>
-        {rows ? <span className="text-xs text-[#81786E]">{guestCount} tamu</span> : null}
+        <h2 className="text-sm font-medium text-ink">3. Daftar tamu</h2>
+        {rows ? <span className="text-xs text-stone">{guestCount} tamu</span> : null}
       </div>
-      <p className="mt-1 text-xs text-[#81786E]">
+      <p className="mt-1 text-xs text-stone">
         Ketik nama tamu satu per satu, tekan Enter untuk tamu berikutnya. Tersimpan otomatis.
       </p>
 
       {loadError ? (
         <p className="mt-4 text-sm text-red-600">Gagal memuat daftar tamu. Muat ulang halaman.</p>
       ) : !rows ? (
-        <p className="mt-4 text-sm text-[#81786E]">Memuat…</p>
+        <p className="mt-4 text-sm text-stone">Memuat…</p>
       ) : (
         <ol className="mt-4 space-y-2">
           {rows.map((row, index) => (
@@ -156,7 +156,7 @@ function GuestRow({ index, row, invitation, coupleNames, tracker, inputRef, onCr
 
   return (
     <li className="flex items-center gap-2">
-      <span className="w-6 shrink-0 text-right text-xs text-[#81786E]">{index + 1}.</span>
+      <span className="w-6 shrink-0 text-right text-xs text-stone">{index + 1}.</span>
       <input
         ref={inputRef}
         type="text"
@@ -176,7 +176,7 @@ function GuestRow({ index, row, invitation, coupleNames, tracker, inputRef, onCr
             onEnter(row.key);
           }
         }}
-        className="min-h-11 min-w-0 flex-1 rounded-lg border border-[#E8DCC8] px-3 py-2 text-sm disabled:opacity-50"
+        className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3.5 py-2 text-[15px] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 disabled:opacity-50"
       />
       {row.guest?.opened_at ? (
         <span title="Tamu sudah membuka undangan" className="hidden text-xs text-emerald-700 sm:inline">
@@ -201,7 +201,7 @@ function GuestRow({ index, row, invitation, coupleNames, tracker, inputRef, onCr
         onClick={handleDelete}
         disabled={!row.guest || deleting}
         aria-label="Hapus tamu"
-        className="size-11 shrink-0 rounded-full text-sm text-[#81786E] hover:bg-black/5 hover:text-red-600 disabled:invisible"
+        className="size-11 shrink-0 rounded-full text-sm text-stone hover:bg-black/5 hover:text-red-600 disabled:invisible"
       >
         ✕
       </button>

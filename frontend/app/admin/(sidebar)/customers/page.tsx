@@ -7,7 +7,7 @@ export default async function AdminCustomersPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-medium text-zinc-900">Customers</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Customers</h1>
       <p className="mt-1 text-sm text-zinc-600">
         {customers.length} customer telah mendaftar di undangan-digital.link.
       </p>
@@ -15,7 +15,7 @@ export default async function AdminCustomersPage() {
       {customers.length === 0 ? (
         <p className="mt-6 text-sm text-zinc-500">Belum ada customer yang mendaftar.</p>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-soft">
           <table className="table-cards w-full text-left text-sm">
             <thead className="border-b border-zinc-200 text-xs uppercase tracking-wide text-zinc-500">
               <tr>

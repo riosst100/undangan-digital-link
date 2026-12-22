@@ -6,7 +6,7 @@ import { ApiError } from "@/lib/api/client";
 import { createInvitation } from "@/lib/api/customer-invitations";
 import { slugify } from "@/lib/slug";
 import type { CatalogTemplate } from "@/types/catalog";
-import { CARD, INPUT, PRIMARY } from "./ui";
+import { CARD, INPUT, PRIMARY } from "@/lib/ui";
 
 export function CreateInvitationForm({ templates, initialTemplate }: { templates: CatalogTemplate[]; initialTemplate?: string }) {
   const router = useRouter();
@@ -59,7 +59,7 @@ export function CreateInvitationForm({ templates, initialTemplate }: { templates
           ))}
         </select>
       </label>
-      <a href={`/templates/${template}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-gold-deep underline underline-offset-4">
+      <a href={`/templates/${template}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-brand-deep underline underline-offset-4">
         Lihat demo desain ini
       </a>
 

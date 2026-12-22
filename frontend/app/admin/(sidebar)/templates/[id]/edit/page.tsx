@@ -16,7 +16,7 @@ export default async function EditTemplatePage({ params }: PageProps<"/admin/tem
       <Link href="/admin/templates" className="text-sm text-zinc-500 hover:text-zinc-900">
         ← Templates
       </Link>
-      <h1 className="mt-2 text-2xl font-medium text-zinc-900">Edit {template.name}</h1>
+      <h1 className="mt-2 text-2xl font-bold tracking-tight text-zinc-900">Edit {template.name}</h1>
       <p className="mt-1 text-sm text-zinc-600">{template.slug}</p>
 
       <EditTemplateForm template={template} />

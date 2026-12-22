@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { getServerUser } from "@/lib/api/server-auth";
 import { serverFetch } from "@/lib/api/server-fetch";
-import { LogoutButton } from "@/components/auth/LogoutButton";
+import { CustomerShell } from "@/components/customer/CustomerShell";
 import { GuestbookManager } from "@/components/guestbook/GuestbookManager";
 import type { CustomerInvitation } from "@/types/guestbook";
 
@@ -17,23 +16,10 @@ export default async function GuestbookPage({ searchParams }: PageProps<"/buku-t
   const requested = typeof params.undangan === "string" ? params.undangan : undefined;
 
   return (
-    <div className="min-h-dvh bg-[#FBF7F0] px-4 py-8 sm:px-8">
-      <div className="mx-auto max-w-3xl">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <Link href="/dashboard" className="inline-flex min-h-11 items-center text-sm text-[#81786E] hover:text-[#302C27]">
-              ← Undangan Saya
-            </Link>
-            <h1 className="font-[family-name:var(--font-heading)] text-2xl font-medium text-[#302C27]">
-              Buku Tamu
-            </h1>
-            {user ? <p className="mt-1 text-sm text-[#81786E]">Masuk sebagai {user.name}</p> : null}
-          </div>
-          <LogoutButton redirectTo="/login?redirect=/buku-tamu" />
-        </div>
-
+    <CustomerShell title="Buku Tamu" description={user ? `Masuk sebagai ${user.name}` : undefined}>
+      <div className="max-w-3xl">
         <GuestbookManager invitations={invitations ?? []} initialInvitationId={requested} />
       </div>
-    </div>
+    </CustomerShell>
   );
 }

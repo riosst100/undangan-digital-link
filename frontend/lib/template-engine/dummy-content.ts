@@ -13,7 +13,7 @@ export const DUMMY_INVITATION_CONTENT: Record<SectionType, unknown> = {
   cover: {
     brideNickname: "Sinta",
     groomNickname: "Andy",
-    eventDate: "12 Desember 2026",
+    eventDate: "Sabtu, 12 Juni 2027",
     guestName: "Tamu Undangan",
     coverPhotoUrl: "https://images.unsplash.com/photo-1522231192900-4fbd354ff773?auto=format&fit=crop&w=1200&q=80",
   },
@@ -38,7 +38,8 @@ export const DUMMY_INVITATION_CONTENT: Record<SectionType, unknown> = {
       {
         type: "akad",
         title: "Akad Nikah",
-        date: "12 Desember 2026",
+        date: "Sabtu, 12 Juni 2027",
+        isoDate: "2027-06-12",
         startTime: "08:00",
         endTime: "10:00",
         venueName: "Masjid Al-Ikhlas",
@@ -48,7 +49,8 @@ export const DUMMY_INVITATION_CONTENT: Record<SectionType, unknown> = {
       {
         type: "resepsi",
         title: "Resepsi",
-        date: "12 Desember 2026",
+        date: "Sabtu, 12 Juni 2027",
+        isoDate: "2027-06-12",
         startTime: "11:00",
         endTime: "14:00",
         venueName: "Gedung Serbaguna Melati",
@@ -91,7 +93,7 @@ export const DUMMY_INVITATION_CONTENT: Record<SectionType, unknown> = {
     ],
   },
   quote: {
-    text: "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup agar kamu merasa tenteram kepadanya.",
+    text: "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup agar kamu merasa tenteram kepadanya. (Q.S. Ar-Rum: 21)",
   },
   guest_greeting: {
     guestName: "Tamu Undangan",
@@ -99,5 +101,6 @@ export const DUMMY_INVITATION_CONTENT: Record<SectionType, unknown> = {
   closing: {
     brideNickname: "Sinta",
     groomNickname: "Andy",
+    photoUrl: "https://images.unsplash.com/photo-1522231192900-4fbd354ff773?auto=format&fit=crop&w=1200&q=80",
   },
 };

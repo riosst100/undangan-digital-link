@@ -58,21 +58,21 @@ export function EditTemplateForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 space-y-4 rounded-xl border border-zinc-200 bg-white p-5">
+    <form onSubmit={handleSubmit} className="mt-6 space-y-4 rounded-2xl border border-zinc-200 bg-white shadow-soft p-5">
             {error ? <p className="text-sm text-red-600">{error}</p> : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="block text-sm">
           <span className="mb-1 block text-zinc-600">Nama</span>
-          <input required value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm" />
+          <input required value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15" />
         </label>
         <label className="block text-sm">
           <span className="mb-1 block text-zinc-600">Harga (IDR)</span>
-          <input type="number" min={0} required value={price} onChange={(e) => setPrice(e.target.value)} className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm" />
+          <input type="number" min={0} required value={price} onChange={(e) => setPrice(e.target.value)} className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15" />
         </label>
         <label className="block text-sm">
           <span className="mb-1 block text-zinc-600">Tier</span>
-          <select value={tier} onChange={(e) => setTier(e.target.value as "standard" | "exclusive")} className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm">
+          <select value={tier} onChange={(e) => setTier(e.target.value as "standard" | "exclusive")} className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15">
             <option value="standard">Standard</option>
             <option value="exclusive">Exclusive</option>
           </select>
@@ -85,7 +85,7 @@ export function EditTemplateForm({
 
       <label className="block text-sm">
         <span className="mb-1 block text-zinc-600">Deskripsi</span>
-        <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm" />
+        <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15" />
       </label>
 
       <div>
@@ -111,7 +111,7 @@ export function EditTemplateForm({
       </div>
 
       <div className="flex gap-3">
-        <button type="submit" disabled={busy} className="rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
+        <button type="submit" disabled={busy} className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-deep disabled:opacity-60">
           {busy ? "Menyimpan..." : "Simpan"}
         </button>
         <button type="button" onClick={onCancel} className="text-sm text-zinc-500 hover:text-zinc-700">
