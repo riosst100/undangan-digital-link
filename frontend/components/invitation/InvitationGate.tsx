@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { FloralDivider } from "@/components/decor/Ornaments";
+import type { SectionConfig } from "@/types/template";
+import { InvitationChrome } from "./InvitationChrome";
 
 export type GateContent = {
   brideNickname: string;
@@ -21,15 +23,24 @@ export type GateContent = {
  */
 export function InvitationGate({
   content,
-  variant,
+  sections,
+  musicUrl,
   children,
 }: {
   content: GateContent;
-  /** The template's cover variant: "rustic" gets its own matching gate. */
-  variant?: string;
+  sections: SectionConfig[];
+  /** Background song, started by the "Buka Undangan" tap (browsers only allow audio after a gesture). */
+  musicUrl?: string | null;
   children: React.ReactNode;
 }) {
-  const rustic = variant === "rustic";
+  // The cover variant picks the gate style: "rustic" gets its own matching gate.
+  const rustic = sections.find((section) => section.type === "cover" && section.enabled)?.variant === "rustic";
+  const audio = useRef<HTMLAudioElement>(null);
+
+  function openInvitation() {
+    setOpen(true);
+    void audio.current?.play().catch(() => {});
+  }
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -63,7 +74,7 @@ export function InvitationGate({
             )}
             <div className={`absolute inset-0 bg-gradient-to-b ${rustic ? "from-black/45 via-[#3a2614]/45 to-[#3a2614]/80" : "from-black/30 via-black/40 to-black/60"}`} />
 
-            {rustic ? <RusticGate content={content} onOpen={() => setOpen(true)} /> : (
+            {rustic ? <RusticGate content={content} onOpen={openInvitation} /> : (
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -86,7 +97,7 @@ export function InvitationGate({
 
               <button
                 type="button"
-                onClick={() => setOpen(true)}
+                onClick={openInvitation}
                 className="mt-6 inline-flex min-h-12 items-center justify-center rounded-[var(--radius-button)] bg-white px-10 text-base font-medium text-[var(--color-text)] shadow-lg transition-transform active:scale-95"
               >
                 Buka Undangan
@@ -97,7 +108,13 @@ export function InvitationGate({
         ) : null}
       </AnimatePresence>
 
-      {open ? children : null}
+      {musicUrl ? <audio ref={audio} src={musicUrl} loop preload="auto" /> : null}
+      {open ? (
+        <>
+          {children}
+          <InvitationChrome sections={sections} audio={musicUrl ? audio : null} />
+        </>
+      ) : null}
     </MotionConfig>
   );
 }

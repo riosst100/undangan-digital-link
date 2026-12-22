@@ -17,7 +17,7 @@ export function InvitationView({ invitation }: { invitation: PublicInvitation })
 
   return (
     <ThemeProvider theme={invitation.theme}>
-      <InvitationGate content={cover} variant={invitation.sections.find((section) => section.type === "cover" && section.enabled)?.variant}>
+      <InvitationGate content={cover} sections={invitation.sections} musicUrl={invitation.music?.url}>
         <RenderSections sections={invitation.sections} getContent={(section) => content[section.type]} />
       </InvitationGate>
     </ThemeProvider>

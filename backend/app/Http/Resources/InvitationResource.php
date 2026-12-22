@@ -70,6 +70,11 @@ class InvitationResource extends JsonResource
                 ...$gift->only(['bank_name', 'account_number', 'account_holder', 'qris_media_id']),
                 'qris_url' => $gift->qrisMedia?->url(),
             ]),
+            'music' => [
+                'media_id' => $this->music?->media_id,
+                'url' => $this->music?->media?->url(),
+                'name' => $this->music?->title,
+            ],
         ];
     }
 }

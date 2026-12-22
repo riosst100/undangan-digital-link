@@ -9,6 +9,9 @@ import { DUMMY_INVITATION_CONTENT } from "@/lib/template-engine/dummy-content";
 import { InvitationGate } from "@/components/invitation/InvitationGate";
 import type { CoverContent } from "@/lib/template-engine/registry";
 
+// Music-box arrangement of Pachelbel's Canon (public domain), synthesized for the demo.
+const DEMO_MUSIC_URL = "/audio/demo-music.wav";
+
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
@@ -53,7 +56,8 @@ export default async function TemplateDetailPage({ params }: PageProps) {
       <ThemeProvider theme={preview.theme}>
         <InvitationGate
           content={DUMMY_INVITATION_CONTENT.cover as CoverContent}
-          variant={preview.sections.find((section) => section.type === "cover" && section.enabled)?.variant}
+          sections={preview.sections}
+          musicUrl={DEMO_MUSIC_URL}
         >
           <RenderSections sections={preview.sections} getContent={(section) => DUMMY_INVITATION_CONTENT[section.type]} />
         </InvitationGate>

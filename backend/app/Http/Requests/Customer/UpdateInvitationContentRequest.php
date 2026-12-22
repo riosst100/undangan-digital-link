@@ -61,6 +61,13 @@ class UpdateInvitationContentRequest extends FormRequest
             'gifts.*.account_number' => ['required', 'string', 'max:50'],
             'gifts.*.account_holder' => ['required', 'string', 'max:255'],
             'gifts.*.qris_media_id' => ['nullable', ...$media],
+
+            // Optional so older editors that don't send it keep the current song.
+            'music_media_id' => [
+                'sometimes', 'nullable', 'bail', 'uuid',
+                Rule::exists('media', 'id')->where('owner_id', $this->user()->id)->whereNull('deleted_at')
+                    ->where(fn ($query) => $query->where('mime_type', 'like', 'audio/%')->orWhere('mime_type', 'video/mp4')),
+            ],
         ];
     }
 }

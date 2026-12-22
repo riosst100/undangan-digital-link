@@ -37,6 +37,8 @@ export type InvitationContent = {
     qris_media_id: string | null;
     qris_url: string | null;
   }[];
+  /** Background song; `media_id: null` = none. */
+  music: { media_id: string | null; url: string | null; name: string | null };
 };
 
 export type InvitationSummary = CustomerInvitation & {

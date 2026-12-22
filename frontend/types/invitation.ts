@@ -35,6 +35,7 @@ export type PublicInvitation = {
     closing?: ClosingContent;
     [key: string]: unknown;
   };
+  music?: { url: string } | null;
   seo: {
     title: string;
     description: string;

@@ -8,6 +8,7 @@ use App\Http\Requests\Customer\StoreInvitationRequest;
 use App\Http\Requests\Customer\UpdateInvitationContentRequest;
 use App\Http\Resources\InvitationResource;
 use App\Models\Invitation;
+use App\Models\Media;
 use App\Models\Rsvp;
 use App\Models\Template;
 use App\Models\TemplateVersion;
@@ -146,6 +147,13 @@ class InvitationController extends Controller
 
             $invitation->giftAccounts()->delete();
             $invitation->giftAccounts()->createMany($ordered($data['gifts']));
+
+            if (array_key_exists('music_media_id', $data)) {
+                $song = $data['music_media_id'] ? Media::find($data['music_media_id']) : null;
+                $song
+                    ? $invitation->music()->updateOrCreate([], ['media_id' => $song->id, 'title' => $song->original_filename])
+                    : $invitation->music()->delete();
+            }
         });
 
         return $this->success(new InvitationResource($this->loadContent($invitation->fresh())));
@@ -176,7 +184,7 @@ class InvitationController extends Controller
     {
         return $invitation->load([
             'template', 'couple.bridePhoto', 'couple.groomPhoto', 'events', 'story.items',
-            'gallery.items.media', 'giftAccounts.qrisMedia',
+            'gallery.items.media', 'giftAccounts.qrisMedia', 'music.media',
         ]);
     }
 }

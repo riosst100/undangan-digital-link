@@ -12,7 +12,7 @@ class InvitationPayload
     {
         $invitation->loadMissing([
             'couple.bridePhoto', 'couple.groomPhoto', 'events', 'story.items', 'gallery.items.media',
-            'giftAccounts.qrisMedia', 'templateVersion', 'themeVersion',
+            'giftAccounts.qrisMedia', 'templateVersion', 'themeVersion', 'music.media',
         ]);
 
         $couple = $invitation->couple;
@@ -106,6 +106,7 @@ class InvitationPayload
                     'photoUrl' => $coverPhotoUrl,
                 ],
             ],
+            'music' => $invitation->music?->media ? ['url' => $invitation->music->media->url()] : null,
             'seo' => [
                 'title' => $names ? "Undangan Pernikahan {$names}" : 'Undangan Pernikahan',
                 'description' => $names ? "Kami mengundang Anda ke pernikahan {$names}." : 'Undangan pernikahan digital',

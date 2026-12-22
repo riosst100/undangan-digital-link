@@ -22,7 +22,8 @@ export function createInvitation(input: {
 }
 
 export function saveInvitationContent(id: string, content: InvitationContent): Promise<EditableInvitation> {
-  return apiFetch<EditableInvitation>(`${path(id)}/content`, { method: "PUT", body: content });
+  const { music, ...rest } = content;
+  return apiFetch<EditableInvitation>(`${path(id)}/content`, { method: "PUT", body: { ...rest, music_media_id: music.media_id } });
 }
 
 export function updateInvitationSlug(id: string, slug: string): Promise<InvitationSummary> {
@@ -64,5 +65,14 @@ export async function uploadPhoto(file: File): Promise<{ id: string; url: string
   }
   const body = new FormData();
   body.append("image", photo, photo === file ? file.name : "foto.jpg");
+  return apiFetch<{ id: string; url: string }>("/api/customer/media", { method: "POST", body });
+}
+
+export const MAX_SONG_MB = 10;
+
+export async function uploadSong(file: File): Promise<{ id: string; url: string }> {
+  if (file.size > MAX_SONG_MB * 1024 * 1024) throw new Error(`Ukuran lagu maksimal ${MAX_SONG_MB} MB.`);
+  const body = new FormData();
+  body.append("audio", file, file.name);
   return apiFetch<{ id: string; url: string }>("/api/customer/media", { method: "POST", body });
 }

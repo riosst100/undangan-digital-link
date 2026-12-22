@@ -101,6 +101,7 @@ class Invitation extends Model
         return $this->hasMany(GiftAccount::class)->orderBy('sort_order');
     }
 
+    /** Background song played after the guest opens the invitation. */
     public function music(): HasOne
     {
         return $this->hasOne(Music::class);

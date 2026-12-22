@@ -119,4 +119,31 @@ class InvitationContentTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin']))
             ->getJson('/api/admin/invitations')->assertOk()->assertJsonPath('data.0.customer.email', $this->owner->email);
     }
+
+    public function test_customer_can_attach_background_music(): void
+    {
+        Storage::fake('public');
+        $id = $this->createInvitation();
+        $base = "/api/customer/invitations/{$id}";
+        $headers = ['Accept' => 'application/json'];
+
+        $photoId = $this->post('/api/customer/media', ['image' => UploadedFile::fake()->image('a.jpg')], $headers)->json('data.id');
+        $this->post('/api/customer/media', ['audio' => UploadedFile::fake()->create('lagu.txt', 10, 'text/plain')], $headers)->assertStatus(422);
+        $this->post('/api/customer/media', ['audio' => UploadedFile::fake()->create('lagu.mp3', 11000, 'audio/mpeg')], $headers)->assertStatus(422);
+        $songId = $this->post('/api/customer/media', ['audio' => UploadedFile::fake()->create('lagu.mp3', 300, 'audio/mpeg')], $headers)
+            ->assertStatus(201)->json('data.id');
+
+        // A photo is not a song.
+        $this->putJson("{$base}/content", $this->content(['music_media_id' => $photoId]))->assertStatus(422);
+        $this->putJson("{$base}/content", $this->content(['music_media_id' => $songId]))
+            ->assertOk()
+            ->assertJsonPath('data.content.music.media_id', $songId)
+            ->assertJsonPath('data.content.music.name', 'lagu.mp3');
+        // Not sending the field keeps the song.
+        $this->putJson("{$base}/content", $this->content())->assertOk()->assertJsonPath('data.content.music.media_id', $songId);
+        $this->assertNotNull($this->getJson("{$base}/preview")->json('data.music.url'));
+
+        $this->putJson("{$base}/content", $this->content(['music_media_id' => null]))->assertOk()->assertJsonPath('data.content.music.media_id', null);
+        $this->getJson("{$base}/preview")->assertJsonPath('data.music', null);
+    }
 }

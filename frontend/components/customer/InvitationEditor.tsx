@@ -9,6 +9,8 @@ import {
   setInvitationPublished,
   updateInvitationSlug,
   uploadPhoto,
+  uploadSong,
+  MAX_SONG_MB,
 } from "@/lib/api/customer-invitations";
 import { slugify } from "@/lib/slug";
 import type { EditableInvitation, EventType, InvitationContent } from "@/types/customer-invitation";
@@ -39,8 +41,10 @@ const MAX = { events: 10, story: 30, gallery: 30, gifts: 10 };
 const message = (err: unknown) =>
   err instanceof TypeError || !(err instanceof Error) ? "Tidak dapat terhubung ke server. Coba lagi." : err.message;
 
+const NO_MUSIC: InvitationContent["music"] = { media_id: null, url: null, name: null };
+
 function toForm(content: InvitationContent): FormState {
-  return { ...content, couple: content.couple ?? EMPTY_COUPLE };
+  return { ...content, couple: content.couple ?? EMPTY_COUPLE, music: content.music ?? NO_MUSIC };
 }
 
 function Field({
@@ -76,6 +80,7 @@ const SECTIONS = [
   { id: "cerita", label: "Cerita" },
   { id: "galeri", label: "Galeri" },
   { id: "tanda-kasih", label: "Tanda Kasih" },
+  { id: "musik", label: "Musik" },
 ];
 
 function Section({ id, title, hint, children }: { id: string; title: string; hint?: string; children: ReactNode }) {
@@ -202,6 +207,19 @@ export function InvitationEditor({ invitation }: { invitation: EditableInvitatio
         setUploading(files.length > 1 ? `Mengunggah foto ${index + 1} dari ${files.length}…` : "Mengunggah foto…");
         apply(await uploadPhoto(file));
       }
+    } catch (err) {
+      setNotice({ ok: false, text: message(err) });
+    } finally {
+      setUploading(null);
+    }
+  }
+
+  async function uploadMusic(file: File) {
+    setNotice(null);
+    setUploading("Mengunggah lagu…");
+    try {
+      const song = await uploadSong(file);
+      patch(() => ({ music: { media_id: song.id, url: song.url, name: file.name } }));
     } catch (err) {
       setNotice({ ok: false, text: message(err) });
     } finally {
@@ -449,6 +467,34 @@ export function InvitationEditor({ invitation }: { invitation: EditableInvitatio
             + Tambah rekening
           </button>
         ) : null}
+      </Section>
+
+      <Section id="musik" title="Musik Latar" hint={`Opsional. Lagu diputar setelah tamu membuka undangan. Format MP3, M4A, atau OGG, maksimal ${MAX_SONG_MB} MB.`}>
+        {form.music.url ? (
+          <div className="space-y-3 rounded-2xl border border-line bg-canvas/60 p-4">
+            <p className="text-sm font-medium text-ink [overflow-wrap:anywhere]">{form.music.name ?? "Lagu"}</p>
+            <audio controls preload="none" src={form.music.url} className="w-full" />
+          </div>
+        ) : null}
+        <div className="flex flex-wrap gap-2">
+          <label className={`${SECONDARY} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-deep ${locked ? "opacity-60" : ""}`}>
+            {form.music.url ? "Ganti lagu" : "+ Pilih lagu"}
+            <input
+              type="file"
+              accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,.mp3,.m4a,.aac,.ogg"
+              disabled={locked}
+              className="sr-only"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void uploadMusic(file);
+              }}
+            />
+          </label>
+          {form.music.url ? (
+            <button type="button" onClick={() => patch(() => ({ music: NO_MUSIC }))} className={DANGER}>Hapus lagu</button>
+          ) : null}
+        </div>
       </Section>
 
       <button type="button" onClick={handleDelete} disabled={locked} className={DANGER}>Hapus undangan</button>
