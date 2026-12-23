@@ -2,14 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { deleteTemplate } from "@/lib/api/admin-templates";
 import { ApiError } from "@/lib/api/client";
 import { formatIdr } from "@/lib/format";
 import type { AdminTemplate } from "@/types/admin-template";
+import { TIER_LABEL, tierPrice, type TierPrices } from "@/lib/api/admin-pricing";
 import { CreateTemplateForm } from "./CreateTemplateForm";
+import { TierPricingCard } from "./TierPricingCard";
 
-export function TemplateManager({ initialTemplates }: { initialTemplates: AdminTemplate[] }) {
+export function TemplateManager({ initialTemplates, initialPrices }: { initialTemplates: AdminTemplate[]; initialPrices: TierPrices }) {
   const [templates, setTemplates] = useState(initialTemplates);
+  const [prices, setPrices] = useState(initialPrices);
+  const router = useRouter();
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,10 +35,20 @@ export function TemplateManager({ initialTemplates }: { initialTemplates: AdminT
   }
 
   return (
-    <div className="mt-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <TierPricingCard
+        initial={initialPrices}
+        onSaved={(next) => {
+          setPrices(next);
+          setTemplates((prev) => prev.map((t) => ({ ...t, price: tierPrice(next, t.tier) ?? t.price })));
+        }}
+      />
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-medium text-zinc-900">Katalog Template</h2>
-        <CreateTemplateForm onCreated={(created) => setTemplates((prev) => [created, ...prev])} />
+        <CreateTemplateForm prices={prices} onCreated={(created) => {
+          setTemplates((prev) => [created, ...prev]);
+          router.push(`/admin/templates/${created.id}/customize`);
+        }} />
       </div>
 
       {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
@@ -61,7 +76,7 @@ export function TemplateManager({ initialTemplates }: { initialTemplates: AdminT
                     <p className="font-medium text-zinc-900">{template.name}</p>
                     <p className="text-xs text-zinc-500">{template.slug}</p>
                   </td>
-                  <td data-label="Tier" className="px-4 py-3 capitalize text-zinc-700">{template.tier}</td>
+                  <td data-label="Tier" className="px-4 py-3 text-zinc-700">{TIER_LABEL[template.tier]}</td>
                   <td data-label="Tema" className="px-4 py-3">
                     {template.theme ? (
                       <div className="flex items-center gap-2">
@@ -118,7 +133,7 @@ export function TemplateManager({ initialTemplates }: { initialTemplates: AdminT
                         href={`/admin/templates/${template.id}/customize`}
                         className="inline-flex min-h-11 items-center text-sm font-medium text-zinc-600 hover:text-zinc-900 md:min-h-0 md:text-xs"
                       >
-                        Customize
+                        Editor Visual
                       </Link>
                       <button
                         type="button"

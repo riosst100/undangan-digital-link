@@ -68,7 +68,7 @@ export function ProductSection({ hasCatalog }: { hasCatalog: boolean }) {
 
 const TIERS = [
   { tier: "standard", name: "Standar", description: "Desain pilihan untuk undangan pernikahan digital." },
-  { tier: "exclusive", name: "Eksklusif", description: "Koleksi desain yang lebih jarang dipakai." },
+  { tier: "exclusive", name: "Premium", description: "Koleksi desain yang lebih jarang dipakai." },
 ] as const;
 
 export function PricingSection({ templates }: { templates: CatalogTemplate[] }) {

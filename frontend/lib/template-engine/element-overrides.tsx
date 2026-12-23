@@ -115,6 +115,20 @@ function apply(el: HTMLElement, s: Settings, i: number, editor: boolean) {
     set("overflow", "hidden");
   }
 
+  // Text override: only for elements holding a single text node, changed via
+  // nodeValue so React keeps owning the node. The original is kept to restore.
+  const text = key("text");
+  const node = el.childNodes.length === 1 && el.firstChild?.nodeType === Node.TEXT_NODE ? (el.firstChild as Text) : null;
+  if (node) {
+    if (typeof text === "string" && text) {
+      if (el.dataset.elOrig === undefined) el.dataset.elOrig = node.nodeValue ?? "";
+      if (node.nodeValue !== text) node.nodeValue = text;
+    } else if (el.dataset.elOrig !== undefined) {
+      node.nodeValue = el.dataset.elOrig;
+      delete el.dataset.elOrig;
+    }
+  }
+
   if (key("hide") === true) {
     if (editor) set("opacity", "0.25");
     else set("display", "none");

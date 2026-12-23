@@ -34,7 +34,9 @@ export function InvitationGate({
   children: React.ReactNode;
 }) {
   // The cover variant picks the gate style: "rustic" gets its own matching gate.
-  const rustic = sections.find((section) => section.type === "cover" && section.enabled)?.variant === "rustic";
+  const coverVariant = sections.find((section) => section.type === "cover" && section.enabled)?.variant;
+  const rustic = coverVariant === "rustic";
+  const mono = coverVariant === "mono";
   const audio = useRef<HTMLAudioElement>(null);
 
   function openInvitation() {
@@ -72,9 +74,9 @@ export function InvitationGate({
             ) : (
               <div className="absolute inset-0 bg-[var(--color-background)] bg-[image:var(--background-image)]" />
             )}
-            <div className={`absolute inset-0 bg-gradient-to-b ${rustic ? "from-black/45 via-[#3a2614]/45 to-[#3a2614]/80" : "from-black/30 via-black/40 to-black/60"}`} />
+            <div className={`absolute inset-0 bg-gradient-to-b ${rustic ? "from-black/45 via-[#3a2614]/45 to-[#3a2614]/80" : mono ? "from-black/55 via-black/45 to-black/65 grayscale" : "from-black/30 via-black/40 to-black/60"}`} />
 
-            {rustic ? <RusticGate content={content} onOpen={openInvitation} /> : (
+            {rustic ? <RusticGate content={content} onOpen={openInvitation} /> : mono ? <MonoGate content={content} onOpen={openInvitation} /> : (
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -158,6 +160,39 @@ function RusticGate({ content, onOpen }: { content: GateContent; onOpen: () => v
           Buka Undangan
         </button>
       </div>
+    </motion.div>
+  );
+}
+
+function MonoGate({ content, onOpen }: { content: GateContent; onOpen: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.9, ease: "easeOut", delay: 0.2 }}
+      className="relative z-10 flex w-full max-w-sm flex-col items-center text-white"
+    >
+      <p className="text-[11px] uppercase tracking-[0.4em]">The Wedding Of</p>
+      <h1
+        className="mt-3 text-[clamp(2.2rem,10vw,3.2rem)] uppercase leading-tight [overflow-wrap:anywhere] [text-wrap:balance]"
+        style={{ fontFamily: "var(--font-heading)" }}
+      >
+        {content.groomNickname} &amp; {content.brideNickname}
+      </h1>
+      <p className="mt-8 text-xs">Kepada Bpk/Ibu/Saudara/i</p>
+      <p className="mt-2 text-lg [overflow-wrap:anywhere]">{content.guestName || "Tamu Undangan"}</p>
+      <p className="mt-1 text-xs">Di Tempat</p>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="mt-6 inline-flex min-h-10 items-center justify-center gap-2 rounded-[var(--radius-button)] bg-white px-5 text-xs font-medium uppercase tracking-wider text-black transition-transform active:scale-95"
+      >
+        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m4 7 8 6 8-6" />
+        </svg>
+        Buka Undangan
+      </button>
     </motion.div>
   );
 }

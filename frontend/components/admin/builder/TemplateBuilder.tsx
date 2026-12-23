@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { saveTemplateDesign } from "@/lib/api/admin-templates";
+import { duplicateTemplate, saveTemplateDesign } from "@/lib/api/admin-templates";
+import { GradientField, Group, ImageField, SECTION_LABEL, contentStrings, isEditableText, variantLabel } from "./builder-parts";
 import { ApiError } from "@/lib/api/client";
 import { ThemeProvider } from "@/lib/template-engine/theme-provider";
 import { RenderSection } from "@/lib/template-engine/render-section";
@@ -107,6 +109,73 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
   const [dropIndex, setDropIndex] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const router = useRouter();
+  const snapshotJson = (list: BuilderSection[], t: ThemeTokens) =>
+    JSON.stringify({ s: list.map(({ type, variant, enabled, settings }) => ({ type, variant, enabled, settings })), t });
+  const [savedJson, setSavedJson] = useState(() => snapshotJson(sections, theme));
+  const dirty = snapshotJson(sections, theme) !== savedJson;
+  const [dup, setDup] = useState<{ name: string; slug: string; busy: boolean; error: string | null } | null>(null);
+  const [elNote, setElNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  /** Double-click a fixed label on the canvas to rewrite it in place. */
+  function startInlineEdit(e: React.MouseEvent, section: BuilderSection) {
+    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-el]");
+    if (!el || section.type === "container" || el.isContentEditable) return;
+    if (!isEditableText(el, contentStrings(DUMMY_INVITATION_CONTENT[section.type]))) {
+      setElNote("Teks ini diisi oleh pelanggan (nama, tanggal, dll.), jadi tidak bisa diubah di template.");
+      return;
+    }
+    setElNote(null);
+    const idx = Number(el.dataset.el);
+    const original = el.dataset.elOrig ?? el.textContent ?? "";
+    const before = el.textContent ?? "";
+    el.contentEditable = "plaintext-only";
+    el.focus();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    window.getSelection()?.removeAllRanges();
+    window.getSelection()?.addRange(range);
+    const finish = (commit: boolean) => {
+      el.removeEventListener("blur", onBlur);
+      el.removeEventListener("keydown", onKey);
+      el.removeAttribute("contenteditable");
+      const typed = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+      // Put back a single text node holding the previous text; the override re-applies the new one.
+      el.textContent = before;
+      if (commit) setSetting(section.uid, elKey(idx, "text"), typed && typed !== original.trim() ? typed.slice(0, 500) : undefined);
+    };
+    const onBlur = () => finish(true);
+    const onKey = (ev: KeyboardEvent) => {
+      ev.stopPropagation();
+      if (ev.key === "Enter" && !ev.shiftKey) {
+        ev.preventDefault();
+        el.blur();
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        finish(false);
+      }
+    };
+    el.addEventListener("blur", onBlur);
+    el.addEventListener("keydown", onKey);
+  }
+
+  async function duplicate() {
+    if (!dup) return;
+    setDup({ ...dup, busy: true, error: null });
+    try {
+      const copy = await duplicateTemplate(template.id, { name: dup.name.trim(), slug: dup.slug.trim() });
+      router.push(`/admin/templates/${copy.id}/customize`);
+    } catch (err) {
+      setDup({ ...dup, busy: false, error: err instanceof ApiError ? err.message : "Tidak dapat terhubung ke server." });
+    }
+  }
 
   // Undo/redo: snapshots of {sections, theme}. Rapid consecutive changes
   // (dragging, sliders) within 500ms collapse into a single undo step.
@@ -366,8 +435,11 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
           colors: theme.colors,
           typography: theme.typography,
           animations: { preset: theme.animations?.preset ?? "fade-up" },
+          radius: { card: theme.radius?.card ?? "16px", button: theme.radius?.button ?? "999px" },
+          backgroundImage: theme.backgroundImage ?? null,
         },
       });
+      setSavedJson(snapshotJson(sections, theme));
       setMessage({ ok: true, text: "Tersimpan sebagai versi baru." });
     } catch (err) {
       setMessage({ ok: false, text: err instanceof ApiError ? err.message : "Tidak dapat terhubung ke server." });
@@ -385,6 +457,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                       startElementDrag(e, section.uid);
                     }}
                     onClickCapture={(e) => e.preventDefault()}
+                    onDoubleClick={(e) => startInlineEdit(e, section)}
                     className={`group relative cursor-pointer ${
                       selected === section.uid ? "outline outline-2 -outline-offset-2 outline-blue-500" : "hover:outline hover:outline-1 hover:-outline-offset-1 hover:outline-blue-300"
                     } ${section.enabled ? "" : "opacity-40"}`}
@@ -406,7 +479,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                       >
                         ⠿
                       </span>
-                      <span className="capitalize">{section.type.replace("_", " ")}</span>
+                      <span className="capitalize">{SECTION_LABEL[section.type]}</span>
                       <button type="button" onClick={(e) => { e.stopPropagation(); moveBy(section.uid, -1); }} className="px-1">↑</button>
                       <button type="button" onClick={(e) => { e.stopPropagation(); moveBy(section.uid, 1); }} className="px-1">↓</button>
                       <button type="button" onClick={(e) => { e.stopPropagation(); remove(section.uid); }} className="px-1">✕</button>
@@ -477,9 +550,68 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
         <Link href="/admin/templates" className="text-sm text-zinc-500 hover:text-zinc-900">
           ← Templates
         </Link>
-        <h1 className="text-sm font-medium text-zinc-900">Customize {template.name}</h1>
-        <span className="hidden text-xs text-zinc-500 sm:inline">Simpan membuat versi baru; undangan yang sudah dibuat tidak berubah.</span>
+        <h1 className="truncate text-sm font-medium text-zinc-900">Editor · {template.name}</h1>
+        <span className="hidden text-xs text-zinc-500 xl:inline">Klik dua kali teks untuk mengubahnya. Simpan membuat versi baru; undangan yang sudah dibuat tidak berubah.</span>
+        {dirty ? <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">Belum disimpan</span> : null}
+        <button
+          type="button"
+          onClick={() => setDup({ name: `${template.name} (salinan)`, slug: `${template.slug}-salinan`, busy: false, error: null })}
+          className="ml-auto shrink-0 rounded-full border border-zinc-300 px-3 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+        >
+          Duplikat<span className="hidden sm:inline"> jadi template baru</span>
+        </button>
       </div>
+      {dup ? (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Duplikat template">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              duplicate();
+            }}
+            className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-5 text-sm shadow-xl"
+          >
+            <p className="text-base font-semibold text-zinc-900">Duplikat jadi template baru</p>
+            <p className="text-xs text-zinc-500">
+              Menyalin desain yang <b>sudah disimpan</b>. Template baru dibuat nonaktif; aktifkan dari halaman Edit setelah selesai.
+              {dirty ? " Ada perubahan yang belum disimpan dan tidak ikut tersalin." : ""}
+            </p>
+            <label className="block">
+              <span className="mb-1 block text-zinc-600">Nama</span>
+              <input
+                required
+                value={dup.name}
+                onChange={(e) =>
+                  setDup({
+                    ...dup,
+                    name: e.target.value,
+                    slug: e.target.value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+                  })
+                }
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-zinc-600">Slug (alamat)</span>
+              <input
+                required
+                pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                value={dup.slug}
+                onChange={(e) => setDup({ ...dup, slug: e.target.value })}
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 font-mono text-xs"
+              />
+            </label>
+            {dup.error ? <p className="text-xs text-red-600">{dup.error}</p> : null}
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setDup(null)} className="rounded-full px-4 py-2 text-zinc-600 hover:bg-zinc-100">
+                Batal
+              </button>
+              <button type="submit" disabled={dup.busy} className="rounded-full bg-brand px-4 py-2 font-semibold text-white disabled:opacity-60">
+                {dup.busy ? "Membuat..." : "Duplikat & buka"}
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : null}
       <div role="group" aria-label="Panel editor" className="grid grid-cols-3 gap-1 border-b border-zinc-200 bg-white p-2 lg:hidden">
         {([["structure", "Elemen"], ["canvas", "Kanvas"], ["inspector", "Pengaturan"]] as const).map(([key, label]) => (
           <button
@@ -510,7 +642,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
             onClick={() => insertAt(sections.length, type)}
             className="cursor-grab rounded-lg border border-zinc-200 px-3 py-2 text-sm capitalize text-zinc-800 hover:border-zinc-400 active:cursor-grabbing"
           >
-            ⠿ {type === "spacer" ? "spacer (jarak)" : type === "container" ? "container (kolom)" : type.replace("_", " ")}
+            ⠿ {SECTION_LABEL[type]}
           </div>
         ))}
 
@@ -529,7 +661,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                     selected === section.uid ? "bg-blue-50 text-blue-700" : "text-zinc-700 hover:bg-zinc-50"
                   }`}
                 >
-                  <span className="flex-1 truncate">{section.type.replace("_", " ")}</span>
+                  <span className="flex-1 truncate">{SECTION_LABEL[section.type]}</span>
                   <button type="button" title="Naik" onClick={(e) => { e.stopPropagation(); moveBy(section.uid, -1); }} disabled={i === 0} className="px-1 disabled:opacity-30">↑</button>
                   <button type="button" title="Turun" onClick={(e) => { e.stopPropagation(); moveBy(section.uid, 1); }} disabled={i === sections.length - 1} className="px-1 disabled:opacity-30">↓</button>
                 </div>
@@ -667,7 +799,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                   section.uid === activeUid ? "bg-zinc-900 text-white" : "bg-white text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-100"
                 } ${section.enabled ? "" : "opacity-50"}`}
               >
-                {i + 1}. {section.type.replace("_", " ")}
+                {i + 1}. {SECTION_LABEL[section.type]}
               </button>
             ))}
           </div>
@@ -721,6 +853,12 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
           ))}
         </div>
 
+        {elNote ? (
+          <p className="flex items-start gap-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-800">
+            <span className="flex-1">{elNote}</span>
+            <button type="button" onClick={() => setElNote(null)} aria-label="Tutup">✕</button>
+          </p>
+        ) : null}
         {tab === "section" ? (
           selectedCt && selectedSection && selectedCt.uid === selectedSection.uid ? (
             (() => {
@@ -775,6 +913,33 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                   ← Section
                 </button>
               </div>
+              {(() => {
+                const node = canvasRef.current?.querySelector<HTMLElement>(`[data-uid="${selectedEl.uid}"] [data-el="${selectedEl.idx}"]`);
+                if (!node || selectedSection.type === "container" || node.tagName === "IMG") return null;
+                if (!isEditableText(node, contentStrings(DUMMY_INVITATION_CONTENT[selectedSection.type]))) {
+                  return <p className="rounded-lg bg-zinc-50 p-2 text-xs text-zinc-500">Teks ini diisi pelanggan, jadi tidak bisa diubah di template.</p>;
+                }
+                const current = selectedSection.settings?.[elKey(selectedEl.idx, "text")];
+                return (
+                  <label className="block">
+                    <span className="mb-1 flex justify-between text-zinc-600">
+                      Teks
+                      {current ? (
+                        <button type="button" onClick={() => setSetting(selectedSection.uid, elKey(selectedEl.idx, "text"), undefined)} className="text-xs text-red-600">
+                          kembalikan
+                        </button>
+                      ) : null}
+                    </span>
+                    <textarea
+                      rows={2}
+                      value={String(current ?? node.dataset.elOrig ?? node.textContent ?? "")}
+                      onChange={(e) => setSetting(selectedSection.uid, elKey(selectedEl.idx, "text"), e.target.value.slice(0, 500) || undefined)}
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm"
+                    />
+                    <span className="text-[11px] text-zinc-400">Atau klik dua kali teksnya di kanvas.</span>
+                  </label>
+                );
+              })()}
               <p className="text-xs text-zinc-500">
                 Elemen mengikuti layout section (grid, lebar penuh). Untuk memberi jarak, atur jarak atas/bawah di sini atau tambahkan elemen Spacer.
               </p>
@@ -891,7 +1056,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
             </div>
           ) : selectedSection ? (
             <div className="space-y-3 text-sm">
-              <p className="font-medium capitalize text-zinc-900">{selectedSection.type.replace("_", " ")}</p>
+              <p className="font-medium capitalize text-zinc-900">{SECTION_LABEL[selectedSection.type]}</p>
               {selectedSection.type === "container" ? (
                 (() => {
                   const cols = Math.max(1, Math.min(CONTAINER_MAX_COLS, Number(selectedSection.settings?.cols ?? 2) || 2));
@@ -958,10 +1123,17 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                                     onChange={(e) => setSetting(uid, `item.${item.n}.text`, e.target.value)}
                                     className="w-full rounded border border-zinc-300 px-2 py-1 text-xs"
                                   />
+                                ) : item.kind === "image" ? (
+                                  <ImageField
+                                    compact
+                                    templateId={template.id}
+                                    value={item.text}
+                                    onChange={(url) => setSetting(uid, `item.${item.n}.text`, url ?? "")}
+                                  />
                                 ) : (
                                   <input
-                                    type={item.kind === "image" ? "url" : "text"}
-                                    placeholder={item.kind === "image" ? "https://... (URL gambar)" : "Judul"}
+                                    type="text"
+                                    placeholder="Judul"
                                     value={item.text}
                                     onChange={(e) => setSetting(uid, `item.${item.n}.text`, e.target.value)}
                                     className="w-full rounded border border-zinc-300 px-2 py-1 text-xs"
@@ -1002,7 +1174,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                   className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
                 >
                   {SECTION_VARIANTS[selectedSection.type].map((v) => (
-                    <option key={v} value={v}>{v}</option>
+                    <option key={v} value={v}>{variantLabel(v)}</option>
                   ))}
                 </select>
               </label>
@@ -1031,8 +1203,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                   ))}
                 </div>
               </div>
-              <div className="space-y-3 border-t border-zinc-200 pt-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Container & background</p>
+              <Group title="Latar & bentuk">
                 {(
                   [
                     ["container", "Lebar container", [["full", "Penuh"], ["boxed", "Kotak"]]],
@@ -1074,16 +1245,14 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                     </button>
                   ) : null}
                 </label>
-                <label className="block">
-                  <span className="mb-1 block text-zinc-600">Gambar background (URL)</span>
-                  <input
-                    type="url"
-                    placeholder="https://..."
+                <div>
+                  <span className="mb-1 block text-zinc-600">Gambar background</span>
+                  <ImageField
+                    templateId={template.id}
                     value={String(selectedSection.settings?.bgImage ?? "")}
-                    onChange={(e) => setSetting(selectedSection.uid, "bgImage", e.target.value || undefined)}
-                    className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
+                    onChange={(url) => setSetting(selectedSection.uid, "bgImage", url)}
                   />
-                </label>
+                </div>
                 {(
                   [
                     ["bgPosition", "Posisi background", ["center", "top", "bottom", "left", "right"]],
@@ -1101,7 +1270,8 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                     </select>
                   </label>
                 ))}
-              </div>
+              </Group>
+              <Group title="Posisi & jarak" defaultOpen={false}>
               {(
                 [
                   ["offsetX", "Geser horizontal", -200, 200],
@@ -1125,6 +1295,7 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                   />
                 </label>
               ))}
+              </Group>
               <button type="button" onClick={() => remove(selectedSection.uid)} className="text-xs font-medium text-red-600">
                 Hapus bagian
               </button>
@@ -1169,6 +1340,45 @@ export function TemplateBuilder({ template }: { template: AdminTemplate }) {
                 {ANIMATION_PRESETS.map((p) => <option key={p} value={p}>{p}</option>)}
               </select>
             </label>
+            {(
+              [
+                ["card", "Sudut kartu & foto", ["0px", "4px", "8px", "12px", "16px", "24px", "32px"]],
+                ["button", "Sudut tombol", ["0px", "2px", "6px", "12px", "999px"]],
+              ] as const
+            ).map(([k, label, opts]) => {
+              const cur = theme.radius?.[k] ?? (k === "card" ? "16px" : "999px");
+              const list: string[] = [...opts];
+              if (!list.includes(cur)) list.push(cur);
+              return (
+                <div key={k}>
+                  <span className="mb-1 block text-zinc-600">{label}</span>
+                  <div className="flex flex-wrap gap-1">
+                    {list.map((o) => (
+                      <button
+                        key={o}
+                        type="button"
+                        onClick={() => setTheme((t) => ({ ...t, radius: { ...t.radius, [k]: o } }))}
+                        className={`rounded-lg border px-2 py-1.5 text-xs ${cur === o ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-300 text-zinc-700"}`}
+                      >
+                        {o === "999px" ? "Bulat" : o === "0px" ? "Siku" : o}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+            <GradientField
+              value={theme.backgroundImage}
+              fallback={{ from: theme.colors.background, to: theme.colors.secondary }}
+              onChange={(css) =>
+                setTheme((t) => {
+                  const next = { ...t };
+                  if (css) next.backgroundImage = css;
+                  else delete next.backgroundImage;
+                  return next;
+                })
+              }
+            />
           </div>
         )}
       </aside>

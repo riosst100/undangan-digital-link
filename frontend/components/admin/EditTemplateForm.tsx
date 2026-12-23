@@ -5,11 +5,15 @@ import { useRouter } from "next/navigation";
 import { deleteTemplateImage, updateTemplate, uploadTemplateImages } from "@/lib/api/admin-templates";
 import { ApiError } from "@/lib/api/client";
 import type { AdminTemplate } from "@/types/admin-template";
+import { TIER_LABEL, tierPrice, type TierPrices } from "@/lib/api/admin-pricing";
+import { formatIdr } from "@/lib/format";
 
 export function EditTemplateForm({
   template,
+  prices,
 }: {
   template: AdminTemplate;
+  prices: TierPrices;
 }) {
   const router = useRouter();
   const onCancel = () => router.push("/admin/templates");
@@ -68,13 +72,19 @@ export function EditTemplateForm({
         </label>
         <label className="block text-sm">
           <span className="mb-1 block text-zinc-600">Harga (IDR)</span>
-          <input type="number" min={0} required value={price} onChange={(e) => setPrice(e.target.value)} className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15" />
+          {tierPrice(prices, tier) !== null ? (
+            <p className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700">
+              {formatIdr(tierPrice(prices, tier) ?? 0)} <span className="text-zinc-500">· harga tier {TIER_LABEL[tier]}</span>
+            </p>
+          ) : (
+            <input type="number" min={0} required value={price} onChange={(e) => setPrice(e.target.value)} className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15" />
+          )}
         </label>
         <label className="block text-sm">
           <span className="mb-1 block text-zinc-600">Tier</span>
           <select value={tier} onChange={(e) => setTier(e.target.value as "standard" | "exclusive")} className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15">
             <option value="standard">Standard</option>
-            <option value="exclusive">Exclusive</option>
+            <option value="exclusive">Premium</option>
           </select>
         </label>
         <label className="flex items-center gap-2 text-sm text-zinc-700">

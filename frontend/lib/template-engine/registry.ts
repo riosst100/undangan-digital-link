@@ -25,6 +25,14 @@ import { QuoteRustic } from "@/components/sections/quote/QuoteRustic";
 import { RsvpRustic } from "@/components/sections/rsvp/RsvpRustic";
 import { GiftRustic } from "@/components/sections/gift/GiftRustic";
 import { ClosingRustic } from "@/components/sections/closing/ClosingRustic";
+import { CoverMono } from "@/components/sections/cover/CoverMono";
+import { CoupleMono } from "@/components/sections/couple/CoupleMono";
+import { EventMono } from "@/components/sections/event/EventMono";
+import { GalleryMono } from "@/components/sections/gallery/GalleryMono";
+import { QuoteMono } from "@/components/sections/quote/QuoteMono";
+import { RsvpMono } from "@/components/sections/rsvp/RsvpMono";
+import { GiftMono } from "@/components/sections/gift/GiftMono";
+import { ClosingMono } from "@/components/sections/closing/ClosingMono";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type SectionComponent = ComponentType<{ content: any }>;
@@ -40,18 +48,21 @@ export const SECTION_REGISTRY: Registry = {
     minimal: CoverMinimal,
     arch: CoverArch,
     rustic: CoverRustic,
+    mono: CoverMono,
   },
   couple: {
     classic: CoupleClassic,
     split: CoupleSplit,
     overlap: CoupleOverlap,
     rustic: CoupleRustic,
+    mono: CoupleMono,
   },
   event: {
     card: EventCard,
     timeline: EventTimeline,
     ornate: EventOrnate,
     rustic: EventRustic,
+    mono: EventMono,
   },
   story: {
     timeline: StoryTimeline,
@@ -60,18 +71,22 @@ export const SECTION_REGISTRY: Registry = {
     grid: GalleryGrid,
     masonry: GalleryMasonry,
     rustic: GalleryRustic,
+    mono: GalleryMono,
   },
   rsvp: {
     form: RsvpForm,
     rustic: RsvpRustic,
+    mono: RsvpMono,
   },
   gift: {
     default: GiftDefault,
     rustic: GiftRustic,
+    mono: GiftMono,
   },
   quote: {
     default: QuoteDefault,
     rustic: QuoteRustic,
+    mono: QuoteMono,
   },
   guest_greeting: {
     default: GuestGreetingDefault,
@@ -79,6 +94,7 @@ export const SECTION_REGISTRY: Registry = {
   closing: {
     default: ClosingDefault,
     rustic: ClosingRustic,
+    mono: ClosingMono,
   },
 };
 

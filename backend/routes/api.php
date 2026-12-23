@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\PricingController as AdminPricingController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\InvitationController as AdminInvitationController;
 use App\Http\Controllers\Admin\TemplateController as AdminTemplateController;
@@ -51,11 +52,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('templates/{template}', [AdminTemplateController::class, 'update']);
         Route::put('templates/{template}/design', [AdminTemplateController::class, 'saveDesign']);
         Route::post('templates/{template}/images', [AdminTemplateController::class, 'addImages']);
+        Route::post('templates/{template}/assets', [AdminTemplateController::class, 'uploadAsset'])->middleware('throttle:60,1');
+        Route::post('templates/{template}/duplicate', [AdminTemplateController::class, 'duplicate']);
         Route::delete('templates/{template}/images', [AdminTemplateController::class, 'removeImage']);
         Route::delete('templates/{template}', [AdminTemplateController::class, 'destroy']);
 
         Route::get('invitations', [AdminInvitationController::class, 'index']);
         Route::get('customers', [AdminCustomerController::class, 'index']);
+        Route::get('pricing', [AdminPricingController::class, 'show']);
+        Route::put('pricing', [AdminPricingController::class, 'update']);
 
         // Theme management. See docs/api.md — implemented incrementally in Phase 6.
     });

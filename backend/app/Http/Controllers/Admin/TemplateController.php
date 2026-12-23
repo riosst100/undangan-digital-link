@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\TierPricing;
 use App\Http\Concerns\ApiResponses;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreTemplateRequest;
@@ -69,7 +70,8 @@ class TemplateController extends Controller
                 'slug' => $request->string('slug'),
                 'description' => $request->input('description'),
                 'is_active' => true,
-                'price' => $request->integer('price'),
+                // A tier price set in the admin wins over the price typed for this template.
+                'price' => TierPricing::for($request->string('tier')->toString()) ?? $request->integer('price'),
                 'tier' => $request->string('tier'),
                 'thumbnail_url' => $request->input('thumbnail_url'),
                 'created_by' => $request->user()->id,
@@ -132,6 +134,11 @@ class TemplateController extends Controller
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
+        $tierPrice = TierPricing::for($data['tier'] ?? $template->tier);
+        if ($tierPrice !== null) {
+            $data['price'] = $tierPrice;
+        }
+
         $template->update($data);
 
         return $this->success(new TemplateResource($template->loadCount('invitations')->load('versions')));
@@ -170,6 +177,9 @@ class TemplateController extends Controller
             'theme.typography.heading' => ['required', 'string', Rule::in(config('templates.fonts'))],
             'theme.typography.body' => ['required', 'string', Rule::in(config('templates.fonts'))],
             'theme.animations.preset' => ['required', 'string', Rule::in(config('templates.animation_presets'))],
+            'theme.radius.card' => ['sometimes', 'string', 'regex:/^\d{1,3}px$/'],
+            'theme.radius.button' => ['sometimes', 'string', 'regex:/^\d{1,3}px$/'],
+            'theme.backgroundImage' => ['sometimes', 'nullable', 'string', 'max:500'],
         ]);
 
         $sections = collect($request->input('sections'))
@@ -192,13 +202,27 @@ class TemplateController extends Controller
         $theme = Theme::where('slug', $template->slug)->with('versions')->first();
         $currentTokens = $theme?->versions->sortByDesc('version')->first()?->tokens ?? [];
 
-        $themeSchema = $themeValidator->validate(array_merge($currentTokens, [
+        $tokens = array_merge($currentTokens, [
             'name' => $template->name,
             'version' => ($theme?->versions->max('version') ?? 0) + 1,
             'colors' => $request->input('theme.colors'),
             'typography' => $request->input('theme.typography'),
             'animations' => $request->input('theme.animations'),
-        ]));
+        ]);
+
+        if ($request->has('theme.radius')) {
+            $tokens['radius'] = array_merge($currentTokens['radius'] ?? [], $request->input('theme.radius'));
+        }
+
+        if ($request->has('theme.backgroundImage')) {
+            if ($request->filled('theme.backgroundImage')) {
+                $tokens['backgroundImage'] = $request->input('theme.backgroundImage');
+            } else {
+                unset($tokens['backgroundImage']);
+            }
+        }
+
+        $themeSchema = $themeValidator->validate($tokens);
 
         DB::transaction(function () use ($request, $template, $nextVersion, $templateSchema, $theme, $themeSchema) {
             TemplateVersion::create([
@@ -272,7 +296,7 @@ class TemplateController extends Controller
                 continue;
             }
 
-            if (! preg_match('/^el\.(\d{1,3})\.(x|y|mt|mb|pad|align|bg|shape|hide)$/', (string) $key, $m)) {
+            if (! preg_match('/^el\.(\d{1,3})\.(x|y|mt|mb|pad|align|bg|shape|hide|text)$/', (string) $key, $m)) {
                 continue;
             }
 
@@ -284,6 +308,8 @@ class TemplateController extends Controller
                 'shape' => in_array($value, ['rounded', 'pill', 'arch'], true) ? $value : null,
                 'bg' => is_string($value) && preg_match('/^#[0-9a-fA-F]{6}$/', $value) ? $value : null,
                 'hide' => $value === true ? true : null,
+                // Rendered with textContent on the client, never as HTML.
+                'text' => is_string($value) && trim($value) !== '' ? mb_substr(strip_tags($value), 0, 500) : null,
             };
 
             if ($ok !== null) {
@@ -292,6 +318,74 @@ class TemplateController extends Controller
         }
 
         return $clean;
+    }
+
+    /** Upload an image for use inside the design (section background, column image). */
+    public function uploadAsset(Request $request, Template $template): JsonResponse
+    {
+        $request->validate([
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        $path = $request->file('image')->store("templates/{$template->id}/assets", 'public');
+
+        return $this->success(['url' => Storage::disk('public')->url($path)], 201);
+    }
+
+    /** Copy a template (latest design + theme) under a new name/slug, inactive until the admin enables it. */
+    public function duplicate(Request $request, Template $template): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', 'unique:templates,slug', 'unique:themes,slug'],
+        ]);
+
+        $template->load('versions');
+        $schema = $template->versions->sortByDesc('version')->first()?->schema ?? ['sections' => []];
+        $sourceTheme = Theme::where('slug', $template->slug)->with('versions')->first();
+        $tokens = $sourceTheme?->versions->sortByDesc('version')->first()?->tokens;
+
+        $copy = DB::transaction(function () use ($request, $template, $data, $schema, $tokens) {
+            $copy = Template::create([
+                'name' => $data['name'],
+                'slug' => $data['slug'],
+                'description' => $template->description,
+                'is_active' => false,
+                'price' => $template->price,
+                'tier' => $template->tier,
+                'thumbnail_url' => null,
+                'created_by' => $request->user()->id,
+            ]);
+
+            TemplateVersion::create([
+                'template_id' => $copy->id,
+                'version' => 1,
+                'schema' => array_merge($schema, ['name' => $data['name'], 'version' => 1]),
+                'status' => 'published',
+                'created_by' => $request->user()->id,
+            ]);
+
+            if ($tokens) {
+                $theme = Theme::create([
+                    'name' => $data['name'],
+                    'slug' => $data['slug'],
+                    'is_active' => true,
+                    'created_by' => $request->user()->id,
+                ]);
+
+                ThemeVersion::create([
+                    'theme_id' => $theme->id,
+                    'version' => 1,
+                    'tokens' => array_merge($tokens, ['name' => $data['name'], 'version' => 1]),
+                    'status' => 'published',
+                    'created_by' => $request->user()->id,
+                ]);
+            }
+
+            return $copy;
+        });
+
+        return $this->success(new TemplateResource($copy->loadCount('invitations')->load('versions')), 201);
     }
 
     public function addImages(Request $request, Template $template): JsonResponse

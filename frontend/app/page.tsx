@@ -45,7 +45,7 @@ export default async function Home() {
             />
             <CatalogSection
               eyebrow="Koleksi"
-              title="Eksklusif"
+              title="Premium"
               subtitle="Koleksi paling langka — semakin jarang dipakai, semakin eksklusif"
               templates={catalog.exclusive}
               badge="exclusive"

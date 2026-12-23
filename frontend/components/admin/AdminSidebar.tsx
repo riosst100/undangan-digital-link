@@ -72,7 +72,7 @@ export function AdminSidebar({ account }: { account?: ReactNode }) {
       className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] flex-col gap-5 overflow-y-auto border-b border-zinc-200 bg-white px-4 py-4 shadow-lg sm:px-8 lg:static lg:flex lg:max-h-none lg:gap-6 lg:overflow-visible lg:border-b-0 lg:py-6 lg:px-4 lg:shadow-none`}
     >
       <Link href="/admin/dashboard" className="hidden px-2 lg:block">
-        <Logo eager className="h-auto w-full" />
+        <Logo eager stacked className="mx-auto h-auto w-full max-w-40" />
       </Link>
 
       {MENU_GROUPS.map((group) => (

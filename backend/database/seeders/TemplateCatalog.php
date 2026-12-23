@@ -7,6 +7,8 @@ use App\Models\TemplateVersion;
 use App\Models\Theme;
 use App\Models\ThemeVersion;
 use App\Models\User;
+use App\Support\TierPricing;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Built-in template catalog. Used by DatabaseSeeder (local/dev) and by data
@@ -253,6 +255,32 @@ class TemplateCatalog
                     ['type' => 'closing', 'variant' => 'rustic'],
                 ],
             ],
+            [
+                'name' => 'Monochrome Arch',
+                'slug' => 'monochrome-arch',
+                'price' => 175_000,
+                'tier' => 'standard',
+                'colors' => [
+                    'primary' => '#111111', 'secondary' => '#E6E6E6', 'background' => '#FFFFFF',
+                    'surface' => '#FFFFFF', 'text' => '#111111', 'muted' => '#5C5C5C',
+                ],
+                'typography' => ['heading' => 'Cormorant Upright', 'body' => 'Inter'],
+                'radius' => ['card' => '10px', 'button' => '2px'],
+                'animation' => 'fade-up',
+                'sections' => [
+                    ['type' => 'cover', 'variant' => 'mono'],
+                    ['type' => 'quote', 'variant' => 'mono', 'settings' => [
+                        'text' => 'Dan di antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa cinta dan kasih sayang. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir. (QS. Ar-Rum: 21)',
+                    ]],
+                    ['type' => 'couple', 'variant' => 'mono'],
+                    ['type' => 'event', 'variant' => 'mono'],
+                    ['type' => 'story', 'variant' => 'timeline'],
+                    ['type' => 'gallery', 'variant' => 'mono'],
+                    ['type' => 'gift', 'variant' => 'mono'],
+                    ['type' => 'rsvp', 'variant' => 'mono'],
+                    ['type' => 'closing', 'variant' => 'mono'],
+                ],
+            ],
         ];
     }
 
@@ -267,7 +295,8 @@ class TemplateCatalog
                 'name' => $definition['name'],
                 'is_active' => true,
                 'created_by' => $admin?->id,
-                'price' => $definition['price'],
+                // The admin's tier price, once set, wins over the catalog price.
+                'price' => (Schema::hasTable('settings') ? TierPricing::for($definition['tier']) : null) ?? $definition['price'],
                 'tier' => $definition['tier'],
                 'thumbnail_url' => $definition['thumbnail_url'] ?? null,
             ],

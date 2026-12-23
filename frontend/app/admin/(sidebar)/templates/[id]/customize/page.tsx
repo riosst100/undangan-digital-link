@@ -3,7 +3,7 @@ import { serverFetch } from "@/lib/api/server-fetch";
 import { TemplateBuilder } from "@/components/admin/builder/TemplateBuilder";
 import type { AdminTemplate } from "@/types/admin-template";
 
-export const metadata = { title: "Customize Template — Admin" };
+export const metadata = { title: "Editor Template — Admin" };
 
 export default async function CustomizeTemplatePage({ params }: PageProps<"/admin/templates/[id]/customize">) {
   const { id } = await params;

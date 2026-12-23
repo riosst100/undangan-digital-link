@@ -7,7 +7,7 @@ export function SiteFooter() {
     <footer className="pb-safe border-t border-line/80 bg-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-12 sm:px-6 md:grid-cols-[1.2fr_1fr] md:items-start">
         <div className="max-w-sm">
-          <Logo className="h-auto w-full max-w-64" />
+          <Logo stacked className="h-auto w-full max-w-48" />
           <p className="mt-4 text-sm leading-relaxed text-stone">
             Undangan pernikahan digital yang cantik, mudah diisi, dan mudah dibagikan lewat WhatsApp.
           </p>

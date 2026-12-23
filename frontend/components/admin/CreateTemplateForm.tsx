@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { TIER_LABEL, tierPrice, type TierPrices } from "@/lib/api/admin-pricing";
+import { formatIdr } from "@/lib/format";
 import { createTemplate, uploadTemplateImages } from "@/lib/api/admin-templates";
 import { ApiError } from "@/lib/api/client";
 import { ANIMATION_PRESETS, FONTS, SECTION_TYPES, SECTION_VARIANTS, type SectionType } from "@/types/template";
@@ -34,7 +36,7 @@ const COLOR_LABELS: Record<keyof typeof DEFAULT_COLORS, string> = {
   muted: "Redup",
 };
 
-export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminTemplate) => void }) {
+export function CreateTemplateForm({ prices, onCreated }: { prices: TierPrices; onCreated: (template: AdminTemplate) => void }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -184,14 +186,20 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
 
         <label className="block text-sm">
           <span className="mb-1 block text-zinc-600">Harga (IDR)</span>
-          <input
-            type="number"
-            min={0}
-            required
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
-          />
+          {tierPrice(prices, tier) !== null ? (
+            <p className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700">
+              {formatIdr(tierPrice(prices, tier) ?? 0)} <span className="text-zinc-500">· harga tier {TIER_LABEL[tier]}</span>
+            </p>
+          ) : (
+            <input
+              type="number"
+              min={0}
+              required
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
+            />
+          )}
         </label>
 
         <label className="block text-sm">
@@ -202,7 +210,7 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
             className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
           >
             <option value="standard">Standard</option>
-            <option value="exclusive">Exclusive</option>
+            <option value="exclusive">Premium</option>
           </select>
         </label>
       </div>
@@ -329,7 +337,7 @@ export function CreateTemplateForm({ onCreated }: { onCreated: (template: AdminT
         disabled={loading}
         className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-deep disabled:opacity-60"
       >
-        {loading ? "Menyimpan..." : "Simpan Template"}
+        {loading ? "Menyimpan..." : "Simpan & buka editor"}
       </button>
     </form>
   );
